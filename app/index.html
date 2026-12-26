@@ -153,7 +153,7 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
 
 .hidden{display:none!important}
 </style>
-<link rel="stylesheet" href="ferd.css?v=15">
+<link rel="stylesheet" href="ferd.css?v=16">
 </head>
 <body>
 <div class="app">
@@ -404,7 +404,7 @@ let S={packMem:{},
   trips:[
     // Umeå – pågår
     {id:10, dest:'Umeå, Sverige', from:'2026-06-12', to:'2026-06-14',
-     people:['Simon','Signe'], phase:'now', progress:20, rating:0,
+     people:['Jag'], phase:'now', progress:20, rating:0,
      events:[
        {id:100, type:'train', name:'Nattåg Stockholm → Umeå', date:'2026-06-12', time:'21:55', note:'SJ nattåg – avgår Centralstationen'},
        {id:101, type:'train', name:'Framkomst Umeå C', date:'2026-06-13', time:'06:42', note:''},
@@ -425,7 +425,7 @@ let S={packMem:{},
 
     // London – drömresa, gastropubar (odaterat)
     {id:4, dest:'London, Storbritannien', from:'', to:'',
-     people:['Linnéa'], phase:'dream', progress:0, rating:0,
+     people:['Jag'], phase:'dream', progress:0, rating:0,
      events:[
        {id:400, type:'bar', name:'The Eagle — gastropubens ursprung', date:'', time:'', note:'159 Farringdon Rd, Clerkenwell · Världens första gastropub (1991) · Ingen bordsbokning, menyn på svarta tavlan · Medelhavsinspirerat, byts dagligen'},
        {id:401, type:'bar', name:'The Devonshire — det hetaste just nu', date:'', time:'', note:'17 Denman St, vid Piccadilly Circus · Bokning öppnar torsdagar 10.30, tre veckor framåt · Pub i bottenvåningen, matsal en trappa upp'},
@@ -441,7 +441,8 @@ let S={packMem:{},
   wishes:[]
 };
 
-const SEED=JSON.parse(JSON.stringify(S.trips)); // exempelresorna, används av testläget
+const SEED=S.trips; // Umeå används av testläget, London av Titta på ett exempel
+S.trips=[];         // alla börjar med en tom app
 function fmtRange(a,b,f){if(!a&&!b)return'Inga datum än';if(!a||!b||a===b)return f(a||b);return`${f(a)} – ${f(b)}`}
 // Resans datum, eller ungefär när om det inte är bestämt
 const tripWhen=(t,f)=>t.from||t.to?fmtRange(t.from,t.to,f):[t.about,t.days?`${t.days} ${+t.days===1?'dag':'dagar'}`:''].filter(Boolean).join(', ')||'Inga datum än';
@@ -545,6 +546,33 @@ function card(t,{tag,sub,corner='',photo}){
 const row=(t,sub)=>`<button class="f-row" onclick="openTrip(${t.id})">${thumb(t)}<span class="f-txt"><span class="f-name">${esc(place(t))}</span><span class="f-mono">${esc(sub)}</span></span>${ARROW}</button>`;
 const emptyBox=(title,text,btn='')=>`<div class="empty"><h3>${title}</h3><p>${text}</p>${btn}</div>`;
 
+// ── Första gången: ett resmål räcker för att komma igång ──────────────
+function welcome(){
+  const ex=S.trips.some(t=>t.example),wait=invite()?.state==='pending';
+  return`<form class="f-box w-box" onsubmit="firstDream();return false">
+    <label class="w-q" for="w-dest">Vart drömmer du dig?</label>
+    <p>Skriv ett resmål. Du behöver varken datum eller konto.</p>
+    <input class="form-input" id="w-dest" placeholder="T.ex. Lissabon, Portugal" autocomplete="off" autocapitalize="words" maxlength="200" enterkeyhint="done">
+    <button class="btn btn-acid">Spara drömmen</button>
+  </form>${ex?'':`<div class="w-more"><button class="f-more" onclick="addExample()">Titta på ett exempel</button></div>`}
+  ${wait||session()?'':'<p class="w-inv">Har du fått en inbjudan? Öppna länken du fick, så hamnar du rätt.</p>'}`;
+}
+function firstDream(){
+  const inp=document.getElementById('w-dest'),dest=inp.value.trim();if(!dest){inp.focus();return;}
+  const id=nid();
+  S.trips.unshift({id,dest,from:'',to:'',people:['Jag'],phase:'dream',why:'',note:'',mood:'',tags:[],progress:0,rating:0,events:[],list:[],reflection:''});
+  save();openTrip(id);
+}
+function addExample(){
+  const t={...JSON.parse(JSON.stringify(SEED.find(t=>t.id===4))),id:nid(),example:true};
+  S.trips.push(t);save();openTrip(t.id);
+}
+function dropExample(){
+  const t=S.currentTrip;
+  if(!SEED.map(sampleSig).includes(sampleSig(t))&&!confirm('Ta bort exemplet? Det du har lagt till i det försvinner också.'))return;
+  S.trips=S.trips.filter(x=>x!==t);S.currentTrip=null;save();gcMedia();showView('home');
+}
+
 // ── Hem: det som är närmast, sedan alla resor per fas ────────────────
 function renderHome(){
   const today=getLocalNow().date,live=byPhase('now').filter(t=>!isOver(t)&&!(t.from>today)),now=live.find(t=>t.test)||live[0];
@@ -552,9 +580,10 @@ function renderHome(){
   const hero=now||next||byPhase('plan')[0]||byPhase('dream')[0];
   const d=next?dayDiff(today,next.from):0;
   const lead=now?`Du är i ${esc(place(now))} just nu.`:next?`${esc(place(next))} ${d===0?'i dag':d===1?'i morgon':`om ${d} dagar`}.`:'Vart vill du härnäst?';
-  const line=t=>t.from||t.to?tripWhen(t,fmtFull):[country(t),MOODS[moodKey(t)].label].filter(Boolean).join(' · ');
-  document.getElementById('view-home').innerHTML=head('MINA RESOR','Hem',lead)+partyHome()
-    +(hero?card(hero,{tag:hero===now?'Pågår nu':hero===next?(d?`Om ${d} ${d===1?'dag':'dagar'}`:'I dag'):PHASE_LABEL[hero.phase],sub:line(hero)})+soonBox()+weatherBox(hero):cta('Spara en drömresa','dream'))
+  const own=S.trips.some(t=>!t.example&&!t.test);
+  const line=t=>t.example?'Ett exempel':t.from||t.to?tripWhen(t,fmtFull):[country(t),MOODS[moodKey(t)].label].filter(Boolean).join(' · ');
+  document.getElementById('view-home').innerHTML=head(own?'MINA RESOR':'VÄLKOMMEN',own?'Hem':'Hej!',own||now?lead:'Ferð samlar dina reseidéer på ett ställe.')+partyHome()+(own?'':welcome())
+    +(hero?card(hero,{tag:hero===now?'Pågår nu':hero.example?'Exempel':hero===next?(d?`Om ${d} ${d===1?'dag':'dagar'}`:'I dag'):PHASE_LABEL[hero.phase],sub:line(hero)})+soonBox()+(hero.example?'':weatherBox(hero)):own?cta('Spara en drömresa','dream'):'')
     +['now','plan','dream','past'].map(p=>{
       const all=byPhase(p),l=all.filter(t=>t!==hero);if(!l.length)return'';
       return`<div class="f-sec"><h2>${PHASE_LABEL[p]}</h2><button class="f-more" onclick="showView('${p}')">${all.length>1?`Visa alla ${all.length}`:'Öppna'}</button></div>`+l.slice(0,2).map(t=>row(t,p==='now'&&isOver(t)?'Slut · flytta till Minnen':line(t))).join('');
@@ -854,7 +883,7 @@ function renderDetailHead(){
   document.getElementById('d-bigname').textContent=place(t);
   document.getElementById('d-submeta').innerHTML=`<span><i class="ti ti-calendar"></i> ${esc(tripWhen(t,fmtFull))}</span><span><i class="ti ti-users"></i> ${esc(folk(t).join(', '))}</span>`;
   const w=waitingFor(t).length;
-  document.getElementById('d-party').innerHTML=t.test?'':`<button class="btn btn-sm" onclick="openParty()"><i class="ti ti-user-plus" aria-hidden="true"></i> ${t.shared?'Resesällskap':'Bjud in'}${w?`<span class="p-count">${w} vill vara med</span>`:''}</button>`;
+  document.getElementById('d-party').innerHTML=t.example?`<span class="ev-fast">Exempel</span><button class="btn btn-sm" onclick="dropExample()"><i class="ti ti-trash" aria-hidden="true"></i> Ta bort exemplet</button>`:t.test?'':`<button class="btn btn-sm" onclick="openParty()"><i class="ti ti-user-plus" aria-hidden="true"></i> ${t.shared?'Resesällskap':'Bjud in'}${w?`<span class="p-count">${w} vill vara med</span>`:''}</button>`;
   showSyncState();
   document.getElementById('d-why').textContent=t.why||'';
   // Fasen är inget menyval: en knapp framåt, och en diskret väg tillbaka längst ner
@@ -1531,8 +1560,7 @@ async function load(){
     const raw=await idbGet(DATA_KEY);
     const old=raw&&(raw.version||1)<DATA_VERSION;
     if(old)await idbSet('state-v'+(raw.version||1),JSON.parse(JSON.stringify(raw))); // orörd kopia före uppgradering
-    // Första starten: exempelresorna. Den som kommer via en inbjudan börjar tomt.
-    const d=migrate(raw)||migrate({version:1,trips:/^#bjud=/.test(location.hash)?[]:S.trips,wishes:S.wishes});
+    const d=migrate(raw)||migrate({version:1,trips:S.trips,wishes:S.wishes});
     S.trips=d.trips;S.wishes=d.wishes;S.packBase=d.packBase||null;S.packMem=d.packMem||{};S.gone=d.gone||[];lastSaved=d.savedAt||null;
     if(old||!raw)save();
   }catch(e){console.error('Kunde inte läsa sparad data',e);}
@@ -1722,8 +1750,8 @@ async function syncRun(uid){
   for(const r of trips){
     if(gone.has(r.id)||!isUid(r.id))continue;
     let t=S.trips.find(t=>t.shared?.sid===r.id)||S.trips.find(t=>t.shareId===r.id&&!t.shared);
-    // Ny telefon där bara orörda exempel ligger: de viker för den riktiga resan
-    if(!t&&!S.currentTrip){const ex=SEED.map(sampleSig);if(S.trips.every(x=>ex.includes(sampleSig(x))))S.trips=[];}
+    // Ett orört exempel viker för den riktiga resan
+    if(!t){const ex=SEED.map(sampleSig);S.trips=S.trips.filter(x=>!x.example||x===S.currentTrip||!ex.includes(sampleSig(x)));}
     if(!t){t={id:nid(),dest:'',from:'',to:'',people:['Jag'],phase:'dream',why:'',note:'',mood:'',tags:[],progress:0,rating:0,events:[],list:[],reflection:''};S.trips.unshift(t);setFields(t,SHARE.trip(r.data),'trip');changed=true;}
     const s=t.shared??={sid:r.id,uid,cursor:'',base:{trip:SHARE.trip(r.data),rows:{},hearts:[]},members:[],hearts:{}};
     s.owner=r.owner_id===uid;
@@ -1807,7 +1835,7 @@ let partyLink='',partyMsg='',partyBusy=false;
 const errText=e=>e.offline?'Det finns inget nät just nu. Försök igen när du är uppkopplad.':'Det gick inte just nu. Försök igen om en stund.';
 function setAuth(at){authAt=at;['account','join-box','party-box'].forEach(id=>document.getElementById(id).innerHTML='');accMsg='';}
 function openParty(){
-  if(S.currentTrip.test)return;
+  if(S.currentTrip.test||S.currentTrip.example)return;
   setAuth('party');partyLink='';partyMsg='';openModal('party');renderParty();
   if(S.currentTrip.shared&&session()){syncNow();if(S.currentTrip.shared.owner)loadInvite();}
 }
@@ -1934,7 +1962,7 @@ function whoPicker(t,x){
 function setWho(id,ev,uid){const t=S.currentTrip,x=(ev?t.events:t.list).find(x=>x.id===id);if(!x)return;x.who=uid;save();renderChecklist();}
 
 // ── Tyck till: på så länge Ferð testas. Sätt TESTSITE till false när testet är slut. ──
-const TESTSITE=true,APP_V='ferd-v19'; // samma nummer som CACHE i sw.js
+const TESTSITE=true,APP_V='ferd-v20'; // samma nummer som CACHE i sw.js
 const FB_KINDS=[['fel','Något gick fel'],['krangligt','Det var krångligt'],['ide','En idé'],['gillar','Det här gillar jag']];
 let fb={kind:'',text:'',ctx:true,img:null,where:null,msg:'',busy:false};
 const fbQueue=()=>ls.get('ferd-fb')||[];

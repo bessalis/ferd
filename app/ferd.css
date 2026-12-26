@@ -399,3 +399,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--purple);outline-off
 .idea-cats{display:flex;gap:8px;overflow-x:auto;margin:0 -20px 14px;padding:3px 20px;scrollbar-width:none}
 .idea-cats::-webkit-scrollbar{display:none}
 .idea-cats .opt-pill{flex:none;min-height:44px;padding:0 13px;font-size:14px;white-space:nowrap}
+
+/* Första gången */
+.w-box{padding:18px 16px 22px;background:var(--ferd-note)}
+.w-q{display:block;font-family:var(--font-ui);font-weight:700;font-size:27px;line-height:1.1;letter-spacing:-.02em}
+.w-box p{margin:6px 0 14px}
+.w-box .form-input{width:100%;min-height:50px;font-size:17px;background:var(--ferd-surface);margin-bottom:14px}
+.w-box .btn{min-height:50px;font-size:17px}
+.w-more{margin-top:18px}
+.w-inv{margin:10px 0 22px;font-size:15px}
+#d-party{align-items:center}
+#d-party .ev-fast{margin:0 10px 0 0}
