@@ -153,7 +153,7 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
 
 .hidden{display:none!important}
 </style>
-<link rel="stylesheet" href="ferd.css?v=18">
+<link rel="stylesheet" href="ferd.css?v=19">
 </head>
 <body>
 <div class="app">
@@ -196,7 +196,7 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
       <div class="dbody">
         <div id="tab-itinerary">
           <form class="quick" id="quick" onsubmit="quickAdd();return false"><input class="add-input" id="quick-in" aria-label="Ny idé" placeholder="Klistra in en länk eller skriv" autocomplete="off" enterkeyhint="done"><button class="btn btn-acid" aria-label="Spara idén"><i class="ti ti-plus" aria-hidden="true"></i></button></form>
-          <p class="quick-msg" id="quick-msg" role="status"></p>
+          <div class="quick-msg" id="quick-msg" role="status"></div>
           <div class="sec-header">
             <div class="sec-label" id="itin-label">Händelser</div>
             <button class="btn btn-sm" onclick="openEvent()">Fyll i mer</button>
@@ -944,11 +944,23 @@ function quickAdd(){
   const m=name.match(/[\s,(]*(?:tips från|tipsat av|tips av)\s+([^,)]+)\)?/i);
   if(m&&name.replace(m[0],'').trim()){tip=m[1].trim();name=name.replace(m[0],'').trim();}
   name=name.replace(/^[\s,:–-]+|[\s,:–-]+$/g,'');
-  if(!name)name=linkName(link);
+  const typed=!!name;if(!name)name=linkName(link);
   const type=S.ideaCat||guessType(name+' '+link);
-  t.events.push({id:nid(),type,name,date:'',time:'',link,note:'',fixed:false,days,tip});
-  save();inp.value='';renderItinerary();inp.focus();
+  const id=nid(),bare=!typed&&/^([a-z0-9-]+\.)+[a-z]{2,}$|^Plats på kartan$/i.test(name); // bara en webbadress, inget riktigt namn
+  t.events.push({id,type,name,date:'',time:'',link,note:'',fixed:false,days,tip});
+  save();inp.value='';renderItinerary();
+  if(bare){
+    document.getElementById('quick-msg').innerHTML=`<form class="quick-name" onsubmit="nameIdea(${id});return false"><label for="qn-in">Sparad! Vad heter stället?</label><div><input class="form-input" id="qn-in" placeholder="${esc(name)}" autocomplete="off" maxlength="200" enterkeyhint="done"><button class="btn btn-sm btn-acid">Klart</button></div></form>`;
+    document.getElementById('qn-in').focus();return;
+  }
+  inp.focus();
   document.getElementById('quick-msg').textContent=`${name} är sparad under ${TYPE_LABEL[type]}.`;
+}
+function nameIdea(id){ // tomt fält: idén får behålla webbadressen som namn
+  const v=document.getElementById('qn-in').value.trim(),e=S.currentTrip.events.find(x=>x.id===id),msg=document.getElementById('quick-msg');
+  if(!e){msg.textContent='';return;}
+  if(v){e.name=v;if(!S.ideaCat&&e.type==='activity')e.type=guessType(v+' '+e.link);save();renderItinerary();}
+  msg.textContent=`${e.name} är sparad under ${TYPE_LABEL[e.type]}.`;document.getElementById('quick-in').focus();
 }
 function linkName(link){
   try{
@@ -2059,7 +2071,7 @@ function whoPicker(t,x){
 function setWho(id,ev,uid){const t=S.currentTrip,x=(ev?t.events:t.list).find(x=>x.id===id);if(!x)return;x.who=uid;save();renderChecklist();}
 
 // ── Tyck till: på så länge Ferð testas. Sätt TESTSITE till false när testet är slut. ──
-const TESTSITE=true,APP_V='ferd-v25'; // samma nummer som CACHE i sw.js
+const TESTSITE=true,APP_V='ferd-v26'; // samma nummer som CACHE i sw.js
 const FB_KINDS=[['fel','Något gick fel'],['krangligt','Det var krångligt'],['ide','En idé'],['gillar','Det här gillar jag']];
 let fb={kind:'',text:'',ctx:true,img:null,where:null,msg:'',busy:false};
 const fbQueue=()=>ls.get('ferd-fb')||[];

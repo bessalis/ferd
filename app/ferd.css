@@ -427,3 +427,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--purple);outline-off
 .w-ios .form-input{width:100%;min-height:48px;font-size:16px;margin-bottom:10px}
 .w-ios form{padding-bottom:12px}
 #inv-msg:empty{display:none}
+
+/* Fråga efter namn när länken bara gav en webbadress */
+.quick-name{padding:12px;margin:12px 0;border:3px solid var(--ferd-ink);background:var(--ferd-note)}
+.quick-name label{display:block;margin-bottom:8px;font-family:var(--font-ui);font-weight:700;font-size:16px}
+.quick-name div{display:flex;gap:10px}
+.quick-name .form-input{flex:1;min-height:46px;font-size:16px}
+.quick-name .btn{flex:none;margin-right:3px}
