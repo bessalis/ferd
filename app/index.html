@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ferð</title>
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" id="manifest" href="manifest.json">
 <meta name="theme-color" content="#F3EFE4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -153,7 +153,7 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
 
 .hidden{display:none!important}
 </style>
-<link rel="stylesheet" href="ferd.css?v=17">
+<link rel="stylesheet" href="ferd.css?v=18">
 </head>
 <body>
 <div class="app">
@@ -555,7 +555,9 @@ function welcome(){
     <input class="form-input" id="w-dest" placeholder="T.ex. Lissabon, Portugal" autocomplete="off" autocapitalize="words" maxlength="200" enterkeyhint="done">
     <button class="btn btn-acid">Spara drömmen</button>
   </form>${ex?'':`<div class="w-more"><button class="f-more" onclick="addExample()">Titta på ett exempel</button></div>`}
-  ${wait||session()?'':'<p class="w-inv">Har du fått en inbjudan? Öppna länken du fick, så hamnar du rätt.</p>'}`;
+  ${tipOn()?`<details class="w-ios"><summary>Tänker du använda Ferð mer än en gång?</summary><p>Lägg den på hemskärmen innan du börjar. Det du sparar här i webbläsaren följer inte med dit.</p>${homeSteps()}</details>`:''}
+  ${wait||session()?'':`<details class="w-ios" ${STANDALONE&&!ex?'open':''}><summary>Har du fått en inbjudan?</summary><p>Öppna länken du fick, eller klistra in den här.</p>
+    <form onsubmit="pasteInvite();return false"><input class="form-input" id="inv-in" aria-label="Länken du fick" placeholder="Klistra in länken" autocomplete="off" autocapitalize="off"><button class="btn btn-sm">Öppna inbjudan</button></form><p id="inv-msg" role="status"></p></details>`}`;
 }
 function firstDream(){
   const inp=document.getElementById('w-dest'),dest=inp.value.trim();if(!dest){inp.focus();return;}
@@ -1615,6 +1617,7 @@ function loginForm(){
   if(l)return`<h3 class="data-h">Skriv koden</h3><p class="data-text">Vi skickade den till ${esc(l.email)}. Den kommer oftast direkt, men första gången kan det ta några minuter. Titta i skräpposten om den inte syns.</p>
     <form onsubmit="verifyCode();return false"><label class="form-label" for="login-code">Kod</label><input class="form-input acc-code" id="login-code" name="one-time-code" inputmode="numeric" autocomplete="one-time-code" maxlength="12"><button class="btn btn-acid" ${dis}>Logga in</button></form><div id="ts-box"></div>${msg}
     <div class="cl-more"><button class="f-more" onclick="sendCode(true)" ${dis}>Skicka en ny kod</button><button class="f-more" onclick="ls.del('ferd-login');accMsg='';renderAuth()">Byt mejladress</button></div>`;
+  if(tipOn())return iosTip();
   return`<h3 class="data-h">Logga in</h3><p class="data-text">Behövs bara för att resa ihop med andra. Du får en kod på mejlen, inget lösenord.</p>
     <form onsubmit="sendCode();return false"><label class="form-label" for="firstname">Ditt förnamn</label><input class="form-input" id="firstname" name="firstname" autocomplete="given-name" autocapitalize="words" maxlength="80" required><label class="form-label" for="email">Din mejl</label><input class="form-input" id="email" name="email" type="email" autocomplete="email" required><button class="btn btn-acid" ${dis}>Skicka en kod</button></form><div id="ts-box"></div>${msg}<p class="data-text p-note">${PRIV}</p>`;
 }
@@ -1641,7 +1644,7 @@ async function deleteAccount(){
       await sb('/storage/v1/object/feedback',{method:'DELETE',token,body:{prefixes:l.map(f=>`${id}/${f.name}`)}});
     }
     await sb('/rest/v1/rpc/delete_account',{token,body:{}});
-    ['ferd-auth','ferd-login','ferd-invite'].forEach(k=>ls.del(k));
+    ['ferd-auth','ferd-login','ferd-invite'].forEach(k=>ls.del(k));carryInvite();
     ls.set('ferd-fb',fbQueue().filter(x=>x.uid!==id));
     S.trips.forEach(t=>{if(t.shared?.uid===id){delete t.shared;delete t.shareId;}});
     S.gone=(S.gone||[]).filter(g=>g.uid!==id);
@@ -1957,11 +1960,52 @@ function leaveTrip(){
 
 // ── Gå med ───────────────────────────────────────────────────────────
 const invite=()=>{const i=ls.get('ferd-invite');return i&&Date.now()-i.at<8*864e5?i:null;};
-const setInvite=o=>ls.set('ferd-invite',{...invite(),...o});
+const setInvite=o=>{ls.set('ferd-invite',{...invite(),...o});carryInvite();};
+// iPhone: appen på hemskärmen har ett eget minne, så inloggning och egna resor i Safari följer inte med.
+// Därför visas ett tips före inloggningen, och en inbjudan får ligga kvar i adressen tills man är med.
+// manifest-bjud.json saknar start_url, och då öppnas hemskärmsappen på adressen den lades till från.
+const STANDALONE=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const IOS_WEB=!STANDALONE&&(/iPhone|iPad|iPod/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)&&!/FBAN|FBAV|Instagram|Line\//.test(navigator.userAgent);
+const inviteOpen=()=>{const i=invite();return i&&['','pending'].includes(i.state)?i:null;};
+function carryInvite(){
+  if(!IOS_WEB)return;
+  const i=inviteOpen(),want=i?'#bjud='+i.token:'',m=document.getElementById('manifest'),href=i?'manifest-bjud.json':'manifest.json';
+  if(location.hash!==want)history.replaceState(null,'',location.pathname+location.search+want);
+  if(m.getAttribute('href')!==href)m.setAttribute('href',href);
+}
+const tipOn=()=>IOS_WEB&&!ls.get('ferd-webb');
+const homeSteps=()=>`<ol class="ios-steps"><li>Tryck på <i class="ti ti-upload" aria-hidden="true"></i> <b>Dela</b>. Den kan ligga bakom de tre prickarna.</li><li>Välj <b>Lägg till på hemskärmen</b>.</li><li>Öppna Ferð därifrån.</li></ol>`;
+const leftBehind=()=>{const n=S.trips.filter(t=>!t.shared&&!t.example&&!t.test).length;return n?`<p class="data-text"><b>Du har ${n===1?'en resa':n+' resor'} som bara finns här i webbläsaren.</b> Exportera en backup under Konto, data och backup först, och importera den i appen.</p>`:'';};
+function iosTip(){
+  const inv=authAt==='join'&&inviteOpen();
+  return`<h3 class="data-h">Lägg Ferð på hemskärmen först</h3><p class="data-text">Då slipper du logga in två gånger. Appen på hemskärmen har ett eget minne, skilt från webbläsaren.</p>${homeSteps()}
+    ${inv?`<p class="data-text">Inbjudan ska följa med. Gör den inte det kan du klistra in länken när du öppnar appen. <button type="button" class="f-more" onclick="copyInvite(this)">Kopiera länken</button></p>`:''}${leftBehind()}
+    <button type="button" class="btn btn-sm" onclick="ls.set('ferd-webb',1);renderAuth()">Fortsätt i webbläsaren</button>`;
+}
+async function copyInvite(b){
+  const i=invite();if(!i)return;
+  const u=`${location.origin}${location.pathname}#bjud=${i.token}`;
+  try{await navigator.clipboard.writeText(u);b.textContent='Kopierad';}catch(e){prompt('Kopiera länken',u);}
+}
+function pasteInvite(){
+  const inp=document.getElementById('inv-in'),m=inp.value.match(/#bjud=([0-9a-f]{32})/),msg=document.getElementById('inv-msg');
+  if(!m){msg.textContent='Det ser inte ut som en inbjudan. Klistra in hela länken du fick.';inp.focus();return;}
+  takeInvite(m[1]);
+}
+function takeInvite(token){
+  const i=invite();
+  // Samma länk en gång till: börja inte om om den redan är på gång
+  if(!(i?.token===token&&['pending','active'].includes(i.state)))ls.set('ferd-invite',{token,at:Date.now(),state:''});
+  ls.set('ferd-inv-seen',token);carryInvite();openJoin();
+}
 function readInvite(){
-  const m=location.hash.match(/^#bjud=([0-9a-f]{32})$/);if(!m)return;
+  const m=location.hash.match(/^#bjud=([0-9a-f]{32})$/);if(!m){carryInvite();return;}
+  const token=m[1],i=invite(),known=ls.get('ferd-inv-seen')===token;
+  // Hemskärmsappen startar på samma adress varje gång. Visa inbjudan bara tills den är besvarad.
+  const quiet=known&&(STANDALONE?!(i?.token===token&&i.state===''):IOS_WEB&&i?.token===token&&['pending','active'].includes(i.state));
   history.replaceState(null,'',location.pathname+location.search);
-  ls.set('ferd-invite',{token:m[1],at:Date.now(),state:''});openJoin();
+  if(quiet){carryInvite();return;}
+  takeInvite(token);
 }
 async function openJoin(){
   setAuth('join');openModal('join');renderJoin();
@@ -2015,7 +2059,7 @@ function whoPicker(t,x){
 function setWho(id,ev,uid){const t=S.currentTrip,x=(ev?t.events:t.list).find(x=>x.id===id);if(!x)return;x.who=uid;save();renderChecklist();}
 
 // ── Tyck till: på så länge Ferð testas. Sätt TESTSITE till false när testet är slut. ──
-const TESTSITE=true,APP_V='ferd-v23'; // samma nummer som CACHE i sw.js
+const TESTSITE=true,APP_V='ferd-v24'; // samma nummer som CACHE i sw.js
 const FB_KINDS=[['fel','Något gick fel'],['krangligt','Det var krångligt'],['ide','En idé'],['gillar','Det här gillar jag']];
 let fb={kind:'',text:'',ctx:true,img:null,where:null,msg:'',busy:false};
 const fbQueue=()=>ls.get('ferd-fb')||[];

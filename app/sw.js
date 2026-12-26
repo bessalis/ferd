@@ -1,9 +1,10 @@
-const CACHE = 'ferd-v23';
+const CACHE = 'ferd-v24';
 const ASSETS = [
   './',
   'index.html',
-  'ferd.css?v=17',
+  'ferd.css?v=18',
   'manifest.json',
+  'manifest-bjud.json',
   '../icons/apple-touch-icon.png',
   '../icons/icon-192.png',
   '../icons/icon-512.png',
