@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ferð – reseappen som börjar med drömmen</title>
-<meta name="description" content="Ferð samlar tips, länkar och idéer medan resan fortfarande är en dröm. När den blir av finns allt redan där, även utan nät.">
+<title>Ferð – reseappen som startar med en dröm och en längtan</title>
+<meta name="description" content="Ferð samlar tips, länkar och idéer medan resan fortfarande är en dröm, en tanke eller en längtan bort från vardagen. När den blir av finns allt redan där, även utan uppkoppling.">
 <meta name="theme-color" content="#F3EFE4">
 <meta property="og:title" content="Ferð">
-<meta property="og:description" content="Reseappen som börjar med drömmen.">
+<meta property="og:description" content="Reseappen som börjar med längtan.">
 <meta property="og:image" content="https://ferd.bessalis.net/icons/icon-512.png">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -58,7 +58,11 @@ h3{font:700 27px/1.1 var(--ui);letter-spacing:-.02em}
 footer{border-top:3px solid var(--ink);font-size:16px}
 footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:24px 56px;padding-block:36px 56px}
 footer p{max-width:36em}footer p+p{margin-top:10px}
+#mejl{border:0;background:none;padding:0;min-height:44px;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#kontakt a{display:inline-flex;align-items:center;min-height:44px}
+.phases-h{padding-bottom:28px}
 @media(max-width:860px){
+  .phases-h{padding-bottom:22px}
   .hero,.pair,.data .wrap,footer .wrap{grid-template-columns:1fr}
   .hero{gap:44px;padding-block:44px 60px}.pair{gap:44px;padding-block:60px}
   .pair .phone{order:2}
@@ -77,27 +81,27 @@ footer p{max-width:36em}footer p+p{margin-top:10px}
   <section class="wrap hero">
     <div>
       <h1>Resan börjar långt före avresan.</h1>
-      <p class="lead">Någon tipsar om en pub. Du sparar en länk. Det finns inget datum än, men drömmen har börjat. Ferð samlar allt på ett ställe, och när resan blir av är halva planen redan gjord.</p>
+      <p class="lead">Någon tipsar om en pub, den bästa marknaden eller ett urmysigt café. Du gör en anteckning, sparar ett bokmärke eller tar en skärmdump och hittar det aldrig igen … Därför finns Ferð! Spara alla goda idéer. Det finns inget datum än, men drömmen har börjat. Ferð samlar allt på ett ställe, och när resan väl blir av är halva planen redan gjord!</p>
       <a class="btn" href="app/">Öppna Ferð</a>
       <p class="small">Gratis, i webbläsaren. Du behöver bara ett konto om du vill planera resan med andra.</p>
     </div>
     <div class="phone"><img src="bild/drom.png" width="780" height="1560" alt="Drömresan London i Ferð, med idéer sorterade i kategorier som Pub och bar, Kultur och Café."></div>
   </section>
 
-  <section class="phases" aria-label="Resans fyra faser"><div class="wrap"><ol>
-    <li class="dream"><h3>Dröm</h3><p>Klistra in en länk eller skriv en rad. Idéerna behöver inget datum.</p></li>
-    <li class="plan"><h3>Plan</h3><p>Lägg idéerna på rätt dag. Checklistan håller reda på vad som ska bokas och packas.</p></li>
-    <li class="now"><h3>Nu</h3><p>Se vad som händer härnäst. Resan ligger i telefonen och fungerar utan nät.</p></li>
-    <li class="past"><h3>Minnen</h3><p>Spara foton, kvitton, ljud och tankar från resan.</p></li>
-  </ol></div></section>
+  <section aria-labelledby="faser"><h2 class="wrap phases-h" id="faser">Fyra faser av att resa</h2><div class="phases"><div class="wrap"><ol>
+    <li class="dream"><h3>Dröm</h3><p>Klistra in en länk eller skriv en rad. Idéerna behöver inget datum. Här är resor du drömmer om att göra, ensam eller med andra.</p></li>
+    <li class="plan"><h3>Plan</h3><p>När drömmen blir till verklighet, tåget eller flyget är bokat! Nu kan du lägga idéerna på olika dagar. Checklistan håller reda på vad som ska bokas och packas.</p></li>
+    <li class="now"><h3>Nu</h3><p>På resan! Vad händer härnäst, vad är adressen till museet? Vilken tid gick tåget? Resan ligger i telefonen och fungerar utan nät.</p></li>
+    <li class="past"><h3>Minnen</h3><p>När resan är slut kan du spara foton, kvitton, ljud och tankar. Skriv en kort kommentar till dina minnen att plocka fram nästa gång.</p></li>
+  </ol></div></div></section>
 
   <section class="wrap pair">
     <div class="phone"><img src="bild/nu.png" width="780" height="1560" alt="Vyn Nu i Ferð under en dag i Umeå, med nästa händelse överst."></div>
     <div>
-      <h2>Planera ihop, utan gruppchatt.</h2>
+      <h2>Planera ihop, dubbelt så roligt!</h2>
       <ul>
-        <li><b>Bjud in med en länk.</b> Du släpper själv in var och en som vill vara med.</li>
-        <li><b>Ge idéer ett hjärta.</b> Då ser alla vad sällskapet är mest sugna på.</li>
+        <li><b>Bjud in med en länk.</b> Du bjuder själv in de som bör vara med.</li>
+        <li><b>Ge idéer ett hjärta.</b> Så ser alla vad sällskapet är mest sugna på.</li>
         <li><b>Dela på jobbet.</b> Bestäm vem som bokar tåget och vem som fixar middagen.</li>
         <li><b>Packa i fred.</b> Packlistan är bara din.</li>
       </ul>
@@ -120,8 +124,15 @@ footer p{max-width:36em}footer p+p{margin-top:10px}
   </section>
 </main>
 <footer><div class="wrap">
-  <div><p>Ferð är fornnordiska och betyder resa.</p><p>Appen görs av Linnéa Källgård i Uppsala.</p></div>
+  <div><p>Ferð är fornnordiska och betyder resa.</p><p>Appen görs av Linnéa Källgård.</p><p id="kontakt">Frågor? <button type="button" id="mejl">Visa mejladressen</button><noscript>ferd (snabel-a) bessalis.net</noscript></p></div>
   <p lang="en">Ferð is a Swedish travel planning app, currently in a small test. The only emails we send are one-time login codes, requested by the person signing in.</p>
 </div></footer>
+<script>
+// Adressen sätts ihop först när någon trycker, så att robotar som läser koden inte hittar den
+document.getElementById('mejl').addEventListener('click',function(){
+  var m=['ferd','bessalis.net'].join('@'),a=document.createElement('a');
+  a.href='mail'+'to:'+m;a.textContent=m;this.replaceWith(a);a.focus();
+});
+</script>
 </body>
 </html>
