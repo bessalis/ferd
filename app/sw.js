@@ -1,4 +1,4 @@
-const CACHE = 'ferd-v21';
+const CACHE = 'ferd-v22';
 const ASSETS = [
   './',
   'index.html',
@@ -48,8 +48,8 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
-  // Vädret och den delade resan ska aldrig ligga kvar i cachen
-  if (e.request.method !== 'GET' || /(^|\.)(open-meteo\.com|supabase\.co)$/.test(new URL(e.request.url).hostname)) return;
+  // Vädret, den delade resan och robotkontrollen ska aldrig ligga kvar i cachen
+  if (e.request.method !== 'GET' || /(^|\.)(open-meteo\.com|supabase\.co|cloudflare\.com)$/.test(new URL(e.request.url).hostname)) return;
 
   // Network-first för HTML — hämtar alltid senaste versionen om online
   if (e.request.mode === 'navigate' || e.request.url.endsWith('.html')) {

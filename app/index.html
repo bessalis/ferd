@@ -1602,6 +1602,7 @@ async function accessToken(){
 }
 function accError(e){
   if(e.offline)return'Det finns inget nät just nu. Försök igen när du är uppkopplad.';
+  if(e.code==='captcha_failed'||/captcha/i.test(e.message||''))return'Vi kunde inte kontrollera att du är en människa. Ladda om appen och försök igen. Har du en annonsblockerare kan du behöva stänga av den här.';
   if(e.status===429)return'Det har skickats för många koder. Vänta en minut och försök igen.';
   if(e.code==='otp_expired'||(e.status===403&&loginStep()))return'Koden stämmer inte eller har gått ut. Kolla siffrorna eller skicka en ny.';
   if(/email_address_invalid|validation_failed/.test(e.code||''))return'Mejladressen ser inte rätt ut.';
@@ -1612,10 +1613,10 @@ const renderAuth=()=>({account:renderAccount,join:renderJoin,party:renderParty})
 function loginForm(){
   const l=loginStep(),msg=`<p class="acc-msg" role="status">${esc(accMsg)}</p>`,dis=accBusy?'disabled':'';
   if(l)return`<h3 class="data-h">Skriv koden</h3><p class="data-text">Vi skickade den till ${esc(l.email)}. Titta i skräpposten om den inte syns.</p>
-    <form onsubmit="verifyCode();return false"><label class="form-label" for="login-code">Kod</label><input class="form-input acc-code" id="login-code" name="one-time-code" inputmode="numeric" autocomplete="one-time-code" maxlength="12"><button class="btn btn-acid" ${dis}>Logga in</button></form>${msg}
+    <form onsubmit="verifyCode();return false"><label class="form-label" for="login-code">Kod</label><input class="form-input acc-code" id="login-code" name="one-time-code" inputmode="numeric" autocomplete="one-time-code" maxlength="12"><button class="btn btn-acid" ${dis}>Logga in</button></form><div id="ts-box"></div>${msg}
     <div class="cl-more"><button class="f-more" onclick="sendCode(true)" ${dis}>Skicka en ny kod</button><button class="f-more" onclick="ls.del('ferd-login');accMsg='';renderAuth()">Byt mejladress</button></div>`;
   return`<h3 class="data-h">Logga in</h3><p class="data-text">Behövs bara för att resa ihop med andra. Du får en kod på mejlen, inget lösenord.</p>
-    <form onsubmit="sendCode();return false"><label class="form-label" for="firstname">Ditt förnamn</label><input class="form-input" id="firstname" name="firstname" autocomplete="given-name" autocapitalize="words" maxlength="80" required><label class="form-label" for="email">Din mejl</label><input class="form-input" id="email" name="email" type="email" autocomplete="email" required><button class="btn btn-acid" ${dis}>Skicka en kod</button></form>${msg}<p class="data-text p-note">${PRIV}</p>`;
+    <form onsubmit="sendCode();return false"><label class="form-label" for="firstname">Ditt förnamn</label><input class="form-input" id="firstname" name="firstname" autocomplete="given-name" autocapitalize="words" maxlength="80" required><label class="form-label" for="email">Din mejl</label><input class="form-input" id="email" name="email" type="email" autocomplete="email" required><button class="btn btn-acid" ${dis}>Skicka en kod</button></form><div id="ts-box"></div>${msg}<p class="data-text p-note">${PRIV}</p>`;
 }
 function renderAccount(){
   const a=session();
@@ -1654,10 +1655,35 @@ async function accRun(fn){
   try{await fn();}catch(e){accMsg=accError(e);}
   accBusy=false;
 }
+// Kontroll mot robotar innan en kod skickas (Cloudflare Turnstile). Skriptet hämtas först när någon ber om en kod.
+// Går kontrollen inte att ladda skickas begäran ändå, och då är det servern som säger ifrån.
+const TURNSTILE='0x4AAAAAAHCxR1yHmyxslWTH';let tsLoad=null;
+function loadTurnstile(){
+  return tsLoad??=new Promise((ok,no)=>{
+    const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    const t=setTimeout(()=>s.onerror(),10000);
+    s.onload=()=>{clearTimeout(t);window.turnstile?ok(window.turnstile):no(new Error('turnstile'));};
+    s.onerror=()=>{clearTimeout(t);s.remove();no(new Error('turnstile'));};
+    document.head.append(s);
+  }).catch(e=>{tsLoad=null;throw e;});
+}
+async function humanToken(){
+  const box=document.getElementById('ts-box');if(!box||navigator.onLine===false)return'';
+  let ts,id;
+  try{
+    ts=await loadTurnstile();
+    return await new Promise((ok,no)=>{
+      const t=setTimeout(()=>no(new Error('tid')),90000),end=f=>x=>{clearTimeout(t);f(x);};
+      id=ts.render(box,{sitekey:TURNSTILE,language:'sv',appearance:'interaction-only',action:'kod',callback:end(ok),'error-callback':end(()=>no(new Error('turnstile'))),
+        'before-interactive-callback':()=>{const m=box.closest('.account').querySelector('.acc-msg');m.textContent='Bocka i rutan för att visa att du är en människa.';box.scrollIntoView({block:'center'});}});
+    });
+  }catch(e){console.warn('Kontrollen mot robotar gick inte',e);return'';}
+  finally{try{if(id!==undefined)ts.remove(id);}catch(e){}}
+}
 async function sendCode(again){
   const l=loginStep(),name=again?l?.name:document.getElementById('firstname').value.trim(),email=again?l?.email:document.getElementById('email').value.trim().toLowerCase();
   if(!name||!email)return;
-  await accRun(async()=>{await sb('/auth/v1/otp',{body:{email,create_user:true,data:{name}}});ls.set('ferd-login',{email,name,at:Date.now()});if(again)accMsg='En ny kod är på väg.';});
+  await accRun(async()=>{const captcha_token=await humanToken();await sb('/auth/v1/otp',{body:{email,create_user:true,data:{name},...(captcha_token?{gotrue_meta_security:{captcha_token}}:{})}});ls.set('ferd-login',{email,name,at:Date.now()});if(again)accMsg='En ny kod är på väg.';});
   renderAuth();
   if(loginStep())document.getElementById('login-code').focus();
   else{document.getElementById('firstname').value=name;document.getElementById('email').value=email;}
@@ -1989,7 +2015,7 @@ function whoPicker(t,x){
 function setWho(id,ev,uid){const t=S.currentTrip,x=(ev?t.events:t.list).find(x=>x.id===id);if(!x)return;x.who=uid;save();renderChecklist();}
 
 // ── Tyck till: på så länge Ferð testas. Sätt TESTSITE till false när testet är slut. ──
-const TESTSITE=true,APP_V='ferd-v21'; // samma nummer som CACHE i sw.js
+const TESTSITE=true,APP_V='ferd-v22'; // samma nummer som CACHE i sw.js
 const FB_KINDS=[['fel','Något gick fel'],['krangligt','Det var krångligt'],['ide','En idé'],['gillar','Det här gillar jag']];
 let fb={kind:'',text:'',ctx:true,img:null,where:null,msg:'',busy:false};
 const fbQueue=()=>ls.get('ferd-fb')||[];
