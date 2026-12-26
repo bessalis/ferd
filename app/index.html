@@ -904,7 +904,7 @@ function renderDetailHead(){
   document.getElementById('d-phase').innerHTML=(next?`<button class="btn phase-next" onclick="${next[1]}">${t.phase==='dream'&&plans.length?'Planera en resa till':next[0]} <i class="ti ti-arrow-right" aria-hidden="true"></i></button>`:'')
     +(plans.length?`<p class="d-kin">Planerat härifrån: ${plans.map(x=>`<button class="f-more" onclick="openTrip(${x.id})">${esc(tripWhen(x,fmtFull)||'Utan datum')}</button>`).join('')}</p>`:'')
     +(dream?`<p class="d-kin"><button class="f-more" onclick="openTrip(${dream.id})">Från drömmen ${esc(place(dream))}</button></p>`:'');
-  document.getElementById('d-phase-back').innerHTML=prev?`<button class="f-more phase-back" onclick="setPhase('${prev}')">Flytta tillbaka till ${PHASE_LABEL[prev]}</button>`:'';
+  document.getElementById('d-phase-back').innerHTML=prev?`<button class="f-more phase-back" onclick="${prev==='dream'?'backToDream()':`setPhase('${prev}')`}">Flytta tillbaka till ${PHASE_LABEL[prev]}</button>`:'';
 }
 function setPhase(p){
   const t=S.currentTrip;if(t.phase===p)return;
@@ -1043,20 +1043,45 @@ function decideDates(needTo){
   if((to||from)<getLocalNow().date&&!confirm('De datumen har redan varit. Vill du fortsätta ändå?'))return null;
   return{from,to};
 }
-// En dröm handlar om en plats, en plan om en viss resa med vissa människor. Drömmen ligger därför kvar,
-// och planen blir en ny resa. Idéer och måsten följer med, men inte sällskap, hjärtan eller ansvariga.
+// En dröm handlar om en plats, en plan om en viss resa med vissa människor.
+// Platser (marknader, kaféer, museer) ligger kvar i drömmen till nästa gång. Flyg, tåg, bokat boende,
+// datum och bokningsnummer hör bara till planen.
+const isTravel=e=>TRAVEL.includes(e.type)||e.type==='hotel';
+const isBooked=e=>!!(e.date||e.booking||e.fixed);
+const asIdea=e=>isTravel(e)&&isBooked(e)?null:{...e,date:'',time:'',until:'',booking:'',fixed:false,done:false,book:e.book?'todo':''};
+const dreamEvents=l=>l.map(asIdea).filter(Boolean);
+const copyOf=({who,...x})=>({...JSON.parse(JSON.stringify(x)),id:nid()});
+const newPlan=s=>({id:nid(),dreamId:s.id,dest:s.dest,from:'',to:'',about:'',days:'',people:['Jag'],phase:'plan',why:s.why||'',note:s.note||'',mood:s.mood||'',tags:[...(s.tags||[])],progress:0,rating:0,reflection:'',events:[],list:[],...(s.kinds?{kinds:[...s.kinds]}:{})});
+// Från Dröm till Plan: en ny resa med idéerna. Sällskap, hjärtan och ansvariga följer inte med.
 function fork(d={}){
   const s=S.currentTrip;if(s.phase!=='dream')return s;
-  const fits=e=>e.date&&d.from&&e.date>=d.from&&e.date<=(d.to||d.from),travels=e=>TRAVEL.includes(e.type)||e.type==='hotel';
-  const copy=({who,done,...x})=>({...JSON.parse(JSON.stringify(x)),id:nid()});
-  const t={id:nid(),dreamId:s.id,dest:s.dest,from:'',to:'',about:'',days:'',people:['Jag'],phase:'plan',why:s.why||'',note:s.note||'',mood:s.mood||'',tags:[...(s.tags||[])],progress:0,rating:0,reflection:'',
-    // Datum och bokningar från en tidigare plan gäller bara om de ligger på den nya resans dagar
-    events:s.events.filter(e=>fits(e)||!(e.date&&travels(e))).map(e=>fits(e)?copy(e):{...copy(e),date:'',time:'',fixed:false,book:e.book?'todo':''}),
-    list:s.list.map(x=>({...copy(x),done:false}))};
-  if(s.kinds)t.kinds=[...s.kinds];
+  const fits=e=>e.date&&d.from&&e.date>=d.from&&e.date<=(d.to||d.from),t=newPlan(s);
+  t.events=s.events.map(e=>fits(e)?e:asIdea(e)).filter(Boolean).map(copyOf);t.events.forEach(e=>e.done=false);
+  t.list=s.list.map(x=>({...copyOf(x),done:false}));
+  if(s.events.some(isBooked)&&s.events.every(e=>fits(e)||!(isTravel(e)&&isBooked(e))))s.events=dreamEvents(s.events); // bokningarna har flyttat med
+  s.from=s.to=s.about=s.days='';
   S.trips.unshift(t);S.currentTrip=t;
   fbToast(`<b>Klart!</b> ${esc(place(t))} ligger kvar i Dröm, och din nya resa finns i Plan.`);
   return t;
+}
+// Från Plan till Dröm: finns något bestämt blir planen en egen resa, och bara platserna går till drömmen
+const hasPlan=t=>!!(t.from||t.to||t.about||t.days||t.events.some(isBooked));
+function backToDream(){
+  const s=S.currentTrip;
+  if(hasPlan(s)){
+    const others=party(s).length>1;
+    if(!confirm(`${place(s)} blir en dröm igen, med idéerna och platserna. Datum, resor och bokningsnummer hamnar i en egen resa i Plan, som bara du ser.${others?' Sällskapet ser drömmen, men inte planen. Bjud in dem till den om de ska följa med.':''}`))return;
+    const t=newPlan(s);
+    Object.assign(t,{from:s.from||'',to:s.to||'',about:s.about||'',days:s.days||'',events:s.events.map(copyOf),list:s.list.map(copyOf),pins:s.pins||[],reflection:s.reflection||''});
+    s.events=dreamEvents(s.events);s.pins=[];s.reflection='';s.list.forEach(x=>x.done=false);
+    s.from=s.to=s.about=s.days='';s.started=false;
+    S.trips.unshift(t);fbToast(`<b>Klart!</b> ${esc(place(s))} är en dröm igen. Datum och bokningar ligger i Plan.`);
+  }
+  s.phase='dream';save();renderDetailHead();showView('detail');showDTab('itinerary',document.querySelector('.dtab'));
+}
+// En dröm som har blivit en resa ska inte ha kvar resans datum
+function tidyDreams(){
+  let n=0;S.trips.filter(t=>t.phase==='dream'&&t.from&&S.trips.some(x=>x.dreamId===t.id)&&!t.events.some(e=>e.date)).forEach(t=>{t.from=t.to='';n++;});if(n)save();
 }
 const plansFrom=t=>t.phase==='dream'?S.trips.filter(x=>x.dreamId===t.id):[];
 function toPlan(){
@@ -1927,7 +1952,7 @@ async function pushTrip(t,token){
   const L=localRows(t),B=s.base.rows,out=[];
   new Set([...Object.keys(L),...Object.keys(B)]).forEach(key=>{
     if(same(L[key],B[key]))return;
-    const [kind,id]=key.split(':');out.push({trip_id:sid,kind,id,data:L[key]||B[key],deleted:!L[key]});
+    const [kind,id]=key.split(':');out.push({trip_id:sid,kind,id,data:L[key]||{},deleted:!L[key]});
   });
   for(let i=0;i<out.length;i+=200){
     const part=out.slice(i,i+200);
@@ -2126,7 +2151,7 @@ function whoPicker(t,x){
 function setWho(id,ev,uid){const t=S.currentTrip,x=(ev?t.events:t.list).find(x=>x.id===id);if(!x)return;x.who=uid;save();renderChecklist();}
 
 // ── Tyck till: på så länge Ferð testas. Sätt TESTSITE till false när testet är slut. ──
-const TESTSITE=true,APP_V='ferd-v30'; // samma nummer som CACHE i sw.js
+const TESTSITE=true,APP_V='ferd-v31'; // samma nummer som CACHE i sw.js
 const FB_KINDS=[['fel','Något gick fel'],['krangligt','Det var krångligt'],['ide','En idé'],['gillar','Det här gillar jag']];
 let fb={kind:'',text:'',ctx:true,img:null,where:null,msg:'',busy:false};
 const fbQueue=()=>ls.get('ferd-fb')||[];
@@ -2250,7 +2275,7 @@ async function importData(input){
 (async()=>{
   migrate({version:1,trips:SEED,wishes:[]});
   await load();
-  startTrips();
+  startTrips();tidyDreams();
   showView('home');
   readInvite();syncNow();setupFeedback();
   persistState=await askPersist();
