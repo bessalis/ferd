@@ -2059,7 +2059,7 @@ function whoPicker(t,x){
 function setWho(id,ev,uid){const t=S.currentTrip,x=(ev?t.events:t.list).find(x=>x.id===id);if(!x)return;x.who=uid;save();renderChecklist();}
 
 // ── Tyck till: på så länge Ferð testas. Sätt TESTSITE till false när testet är slut. ──
-const TESTSITE=true,APP_V='ferd-v24'; // samma nummer som CACHE i sw.js
+const TESTSITE=true,APP_V='ferd-v25'; // samma nummer som CACHE i sw.js
 const FB_KINDS=[['fel','Något gick fel'],['krangligt','Det var krångligt'],['ide','En idé'],['gillar','Det här gillar jag']];
 let fb={kind:'',text:'',ctx:true,img:null,where:null,msg:'',busy:false};
 const fbQueue=()=>ls.get('ferd-fb')||[];
@@ -2107,12 +2107,12 @@ function sendFeedback(){
   try{ls.set('ferd-fb',[...fbQueue(),item]);}
   catch(e){fb.msg='Telefonen har inte plats för bilden just nu. Ta bort den och skicka igen.';renderFeedback();return;}
   fb={kind:'',text:'',ctx:fb.ctx,img:null,where:null,msg:'',busy:false};closeModal('feedback');
-  flushFeedback().then(n=>fbToast(n?'<b>Tack!</b> Det har kommit fram.':'<b>Tack!</b> Inget nät just nu, så det skickas när du är uppkopplad igen.'));
+  flushFeedback().then(n=>fbToast(n?'<b>Tack!</b> Det har kommit fram.':fbOffline?'<b>Tack!</b> Inget nät just nu, så det skickas när du är uppkopplad igen.':'<b>Tack!</b> Det gick inte att skicka just nu. Det är sparat på telefonen, och Ferð försöker igen.'));
 }
-let fbFlushing=false;
+let fbFlushing=false,fbOffline=false;
 async function flushFeedback(){ // ger true om kön är tom efteråt
   if(fbFlushing||!fbQueue().length)return!fbQueue().length;
-  fbFlushing=true;
+  fbFlushing=true;fbOffline=false;
   try{
     for(const it of fbQueue()){
       const a=session(),token=it.img?await accessToken():null;
@@ -2123,11 +2123,11 @@ async function flushFeedback(){ // ger true om kön är tom efteråt
         let res;try{res=await fetch(`${SB_URL}/storage/v1/object/feedback/${image}`,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+token,'Content-Type':'image/jpeg'},body:blob});}catch(e){throw Object.assign(e,{offline:true});}
         if(!res.ok&&res.status!==409&&!(await res.text()).includes('Duplicate'))throw new Error('bilden '+res.status);
       }else if(it.img&&!token&&a)throw Object.assign(new Error('offline'),{offline:true});
-      try{await sb('/rest/v1/feedback',{token:image?token:await accessToken().catch(()=>null),headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:{id:it.id,kind:it.kind,text:it.text,context:it.context,image}});}
-      catch(e){if(e.status!==409)throw e;}
+      try{await sb('/rest/v1/feedback',{token:image?token:await accessToken().catch(()=>null),headers:{Prefer:'return=minimal'},body:{id:it.id,kind:it.kind,text:it.text,context:it.context,image}});}
+      catch(e){if(e.status!==409)throw e;} // 409: det har redan kommit fram
       ls.set('ferd-fb',fbQueue().filter(x=>x.id!==it.id));
     }
-  }catch(e){if(!e.offline)console.error('Tyck till skickades inte',e);}
+  }catch(e){fbOffline=!!e.offline;if(!e.offline)console.error('Tyck till skickades inte',e);}
   fbFlushing=false;return!fbQueue().length;
 }
 function fbToast(html){

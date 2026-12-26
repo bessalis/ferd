@@ -1,4 +1,4 @@
-const CACHE = 'ferd-v24';
+const CACHE = 'ferd-v25';
 const ASSETS = [
   './',
   'index.html',
