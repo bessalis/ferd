@@ -84,7 +84,7 @@ html,body{font-family:'Inter',system-ui,sans-serif;background:var(--ferd-paper);
 .ev-ico{flex:none;width:36px;height:36px;border:2px solid var(--ferd-ink);color:var(--ferd-ink);display:grid;place-items:center;font-size:21px}
 .opt-pill i{font-size:17px;vertical-align:-3px;margin-right:3px}
 .t-train{background:#D9D2F7}.t-hotel{background:#CDEBD3}.t-activity{background:#FAD4B8}
-.t-food{background:var(--ferd-note)}.t-bar{background:#FFC27A}.t-cafe{background:#E8D3B9}.t-culture{background:#C9E4DC}.t-flight{background:#CFE3F5}.t-vibes{background:#E9D6F5}.t-shopping{background:#F7D0E2}
+.t-food{background:var(--ferd-note)}.t-bar{background:#FFC27A}.t-cafe{background:#E8D3B9}.t-culture{background:#C9E4DC}.t-sight{background:#F6D9B8}.t-nature{background:#B9CFAE}.t-theatre{background:#F0B9B0}.t-concert{background:#D5CCF2}.t-sport{background:#BFE0EE}.t-club{background:#E3B8E8}.t-market{background:#F7E08A}.t-flight{background:#CFE3F5}.t-vibes{background:#E9D6F5}.t-shopping{background:#F7D0E2}
 .link-btn{color:var(--ferd-ink);text-decoration:underline;text-decoration-color:var(--ferd-accent);text-decoration-thickness:3px}
 .sec-label,.cl-title,.form-label{font-family:var(--font-mono);color:var(--ferd-ink);letter-spacing:.04em}
 
@@ -434,3 +434,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--purple);outline-off
 .quick-name div{display:flex;gap:10px}
 .quick-name .form-input{flex:1;min-height:46px;font-size:16px}
 .quick-name .btn{flex:none;margin-right:3px}
+
+/* Måste: en markering på idén, utöver kategorin */
+.ev-acts{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:6px}
+.ev-acts .link-btn{margin-top:0;min-height:36px}
+.must{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 10px 0 8px;border:2px solid var(--ferd-ink);background:none;color:var(--ferd-ink);font-family:var(--font-ui);font-weight:700;font-size:13px;cursor:pointer}
+.must i{font-size:16px}
+.must.on{background:var(--ferd-accent)}
+.ev-card.is-next .must.on,.ev-card.is-active .must.on{background:var(--ferd-surface)}
+
+/* Hjärtat är rosa, Måste är limegrönt, så att de inte blandas ihop */
+.ev-heart[aria-pressed=true],.ev-heart.on{background:#F6C9D8}

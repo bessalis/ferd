@@ -1,14 +1,14 @@
-const CACHE = 'ferd-v26';
+const CACHE = 'ferd-v27';
 const ASSETS = [
   './',
   'index.html',
-  'ferd.css?v=19',
+  'ferd.css?v=20',
   'manifest.json',
   'manifest-bjud.json',
   '../icons/apple-touch-icon.png',
   '../icons/icon-192.png',
   '../icons/icon-512.png',
-  '../fonts/fonts.css?v=1',
+  '../fonts/fonts.css?v=2',
   '../fonts/inter-latin-400-normal.woff2',
   '../fonts/inter-latin-ext-400-normal.woff2',
   '../fonts/inter-latin-500-normal.woff2',
@@ -27,7 +27,7 @@ const ASSETS = [
   '../fonts/ibm-plex-mono-latin-ext-700-normal.woff2',
   '../fonts/jura-latin-300-normal.woff2',
   '../fonts/jura-latin-400-normal.woff2',
-  '../fonts/tabler-ferd.woff2'
+  '../fonts/tabler-ferd-2.woff2'
 ];
 
 self.addEventListener('install', e => {
