@@ -452,3 +452,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--purple);outline-off
 .f-wait{display:inline-block;margin-top:6px;padding:1px 8px;border:2px solid var(--ferd-ink);background:var(--orange);font-family:var(--font-ui);font-weight:700;font-size:13px;line-height:1.5}
 .btn.has-wait,.btn.has-wait:hover{background:var(--orange)}
 .has-wait .p-count{background:var(--ferd-surface)}
+
+/* Allvar: det som inte går att ångra */
+.danger{border-color:#B3261E;background:#FFE3DE}
+.danger b,.danger strong{color:#8E1B14}
+.danger b .ti{vertical-align:-2px}
+.btn-danger,.btn-danger:hover{background:#B3261E;color:#fff}
