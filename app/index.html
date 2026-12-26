@@ -153,7 +153,7 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
 
 .hidden{display:none!important}
 </style>
-<link rel="stylesheet" href="ferd.css?v=20">
+<link rel="stylesheet" href="ferd.css?v=21">
 </head>
 <body>
 <div class="app">
@@ -486,6 +486,7 @@ function ferdAnimateView(v){
   ferdCurrentView=v;document.getElementById('main')?.scrollTo(0,0);
 }
 function showView(v){
+  markWaiting();
   document.querySelectorAll('audio').forEach(a=>a.pause());
   if(v!=='detail')S.back=v;
   ferdAnimateView(v);
@@ -547,11 +548,11 @@ function card(t,{tag,sub,corner='',photo}){
   return`<article class="f-cardwrap">
     <button class="f-card" onclick="openTrip(${t.id})">
       <span class="f-pic">${photo?`<img class="scene" data-media="${photo}" alt="">`:scene(t)}<span class="f-tag">${esc(tag)}</span>${t.note?`<span class="f-note">${esc(t.note)}</span>`:''}</span>
-      <span class="f-foot"><span class="f-txt"><span class="f-name">${esc(place(t))}</span><span class="f-sub">${esc(sub)}</span></span>${ARROW}</span>
+      <span class="f-foot"><span class="f-txt"><span class="f-name">${esc(place(t))}</span><span class="f-sub">${esc(sub)}</span>${waitTag(t)}</span>${ARROW}</span>
     </button>${corner}
   </article>`;
 }
-const row=(t,sub)=>`<button class="f-row" onclick="openTrip(${t.id})">${thumb(t)}<span class="f-txt"><span class="f-name">${esc(place(t))}</span><span class="f-mono">${esc(sub)}</span></span>${ARROW}</button>`;
+const row=(t,sub)=>`<button class="f-row" onclick="openTrip(${t.id})">${thumb(t)}<span class="f-txt"><span class="f-name">${esc(place(t))}</span><span class="f-mono">${esc(sub)}</span>${waitTag(t)}</span>${ARROW}</button>`;
 const emptyBox=(title,text,btn='')=>`<div class="empty"><h3>${title}</h3><p>${text}</p>${btn}</div>`;
 
 // ── Första gången: ett resmål räcker för att komma igång ──────────────
@@ -893,7 +894,7 @@ function renderDetailHead(){
   document.getElementById('d-bigname').textContent=place(t);
   document.getElementById('d-submeta').innerHTML=`<span><i class="ti ti-calendar"></i> ${esc(tripWhen(t,fmtFull))}</span><span><i class="ti ti-users"></i> ${esc(folk(t).join(', '))}</span>`;
   const w=waitingFor(t).length;
-  document.getElementById('d-party').innerHTML=t.example?`<span class="ev-fast">Exempel</span><button class="btn btn-sm" onclick="dropExample()"><i class="ti ti-trash" aria-hidden="true"></i> Ta bort exemplet</button>`:t.test?'':`<button class="btn btn-sm" onclick="openParty()"><i class="ti ti-user-plus" aria-hidden="true"></i> ${t.shared?'Resesällskap':'Bjud in'}${w?`<span class="p-count">${w} vill vara med</span>`:''}</button>`;
+  document.getElementById('d-party').innerHTML=t.example?`<span class="ev-fast">Exempel</span><button class="btn btn-sm" onclick="dropExample()"><i class="ti ti-trash" aria-hidden="true"></i> Ta bort exemplet</button>`:t.test?'':`<button class="btn btn-sm ${w?'has-wait':''}" onclick="openParty()"><i class="ti ti-user-plus" aria-hidden="true"></i> ${t.shared?'Resesällskap':'Bjud in'}${w?`<span class="p-count">${w} väntar på att bli insläppt</span>`:''}</button>`;markWaiting();
   showSyncState();
   document.getElementById('d-why').textContent=t.why||'';
   // Fasen är inget menyval: en knapp framåt, och en diskret väg tillbaka längst ner
@@ -1793,6 +1794,14 @@ function merge3(base,mine,theirs){
 const myHearts=s=>Object.keys(s.hearts).filter(k=>s.hearts[k].includes(s.uid));
 const memberName=(t,uid)=>uid===t.shared?.uid?'Du':t.shared?.members.find(m=>m.id===uid&&m.status==='active')?.name||'';
 const party=t=>t.shared?t.shared.members.filter(m=>m.status==='active'):[];
+// Siffra på Hem i menyn när någon vill vara med, så att det syns var man än är
+function markWaiting(){
+  const n=S.trips.reduce((s,t)=>s+waitingFor(t).length,0),b=document.getElementById('bnav-home');let el=b.querySelector('.bn-count');
+  if(!n){el?.remove();b.removeAttribute('aria-label');return;}
+  if(!el){el=document.createElement('span');el.className='bn-count';el.setAttribute('aria-hidden','true');b.appendChild(el);}
+  el.textContent=n;b.setAttribute('aria-label',`Hem, ${n} vill vara med på en resa`);
+}
+const waitTag=t=>{const n=waitingFor(t).length;return n?`<span class="f-wait">${n} vill vara med</span>`:'';};
 const waitingFor=t=>t.shared?.owner?t.shared.members.filter(m=>m.status==='pending'):[];
 // Namnen som visas. För en gemensam resa är det de som är med, plus namn någon har skrivit in.
 function folk(t,others){
@@ -2098,7 +2107,7 @@ function whoPicker(t,x){
 function setWho(id,ev,uid){const t=S.currentTrip,x=(ev?t.events:t.list).find(x=>x.id===id);if(!x)return;x.who=uid;save();renderChecklist();}
 
 // ── Tyck till: på så länge Ferð testas. Sätt TESTSITE till false när testet är slut. ──
-const TESTSITE=true,APP_V='ferd-v27'; // samma nummer som CACHE i sw.js
+const TESTSITE=true,APP_V='ferd-v28'; // samma nummer som CACHE i sw.js
 const FB_KINDS=[['fel','Något gick fel'],['krangligt','Det var krångligt'],['ide','En idé'],['gillar','Det här gillar jag']];
 let fb={kind:'',text:'',ctx:true,img:null,where:null,msg:'',busy:false};
 const fbQueue=()=>ls.get('ferd-fb')||[];
@@ -2233,7 +2242,8 @@ window.addEventListener('online',()=>syncNow());
 setInterval(()=>{
   if(document.hidden||!session())return;
   const open=ferdCurrentView==='detail'?S.currentTrip?.shared:ferdCurrentView==='now'&&byPhase('now').some(t=>t.shared);
-  if(open||invite()?.state==='pending'||S.trips.some(t=>t.shared&&unsent(t)))syncNow();
+  // Den som har delat en resa får veta att någon vill vara med, vilken vy som än är framme
+  if(open||invite()?.state==='pending'||S.trips.some(t=>t.shared&&(t.shared.owner||unsent(t))))syncNow();
 },30000);
 
 // Tillbaka i appen: ny tid, nytt väder

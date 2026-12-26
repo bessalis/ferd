@@ -445,3 +445,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--purple);outline-off
 
 /* Hjärtat är rosa, Måste är limegrönt, så att de inte blandas ihop */
 .ev-heart[aria-pressed=true],.ev-heart.on{background:#F6C9D8}
+
+/* Någon vill vara med: orange överallt, så att det syns */
+.bn-item{position:relative}
+.bn-count{position:absolute;top:4px;left:calc(50% + 7px);min-width:21px;height:21px;padding:0 5px;display:grid;place-items:center;border:2px solid var(--ferd-ink);background:var(--orange);color:var(--ferd-ink);font-family:var(--font-ui);font-weight:700;font-size:12px;line-height:1}
+.f-wait{display:inline-block;margin-top:6px;padding:1px 8px;border:2px solid var(--ferd-ink);background:var(--orange);font-family:var(--font-ui);font-weight:700;font-size:13px;line-height:1.5}
+.btn.has-wait,.btn.has-wait:hover{background:var(--orange)}
+.has-wait .p-count{background:var(--ferd-surface)}
