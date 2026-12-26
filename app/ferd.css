@@ -458,3 +458,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--purple);outline-off
 .danger b,.danger strong{color:#8E1B14}
 .danger b .ti{vertical-align:-2px}
 .btn-danger,.btn-danger:hover{background:#B3261E;color:#fff}
+
+/* Drömmen ligger kvar när man börjar planera */
+.dec-keep{display:flex;gap:10px;margin:0 0 18px;padding:12px 14px;border:3px solid var(--ferd-ink);background:var(--ferd-note);font-size:15px;line-height:1.45}
+.dec-keep i{flex:none;font-size:21px;line-height:1.1}
+.d-kin{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin-top:12px;font-size:14px}
+.d-kin .f-more{margin:0}
