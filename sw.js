@@ -1,14 +1,32 @@
-const CACHE = 'ferd-v17';
+const CACHE = 'ferd-v18';
 const ASSETS = [
   './',
   'index.html',
-  'ferd.css?v=14',
+  'ferd.css?v=15',
   'manifest.json',
   'icons/apple-touch-icon.png',
   'icons/icon-192.png',
   'icons/icon-512.png',
-  'https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/tabler-icons.min.css',
-  'https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/fonts/tabler-icons.woff2'
+  'fonts/fonts.css?v=1',
+  'fonts/inter-latin-400-normal.woff2',
+  'fonts/inter-latin-ext-400-normal.woff2',
+  'fonts/inter-latin-500-normal.woff2',
+  'fonts/inter-latin-ext-500-normal.woff2',
+  'fonts/inter-latin-700-normal.woff2',
+  'fonts/inter-latin-ext-700-normal.woff2',
+  'fonts/inter-latin-900-normal.woff2',
+  'fonts/inter-latin-ext-900-normal.woff2',
+  'fonts/space-grotesk-latin-500-normal.woff2',
+  'fonts/space-grotesk-latin-ext-500-normal.woff2',
+  'fonts/space-grotesk-latin-700-normal.woff2',
+  'fonts/space-grotesk-latin-ext-700-normal.woff2',
+  'fonts/ibm-plex-mono-latin-500-normal.woff2',
+  'fonts/ibm-plex-mono-latin-ext-500-normal.woff2',
+  'fonts/ibm-plex-mono-latin-700-normal.woff2',
+  'fonts/ibm-plex-mono-latin-ext-700-normal.woff2',
+  'fonts/jura-latin-300-normal.woff2',
+  'fonts/jura-latin-400-normal.woff2',
+  'fonts/tabler-ferd.woff2'
 ];
 
 self.addEventListener('install', e => {

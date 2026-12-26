@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Ferð">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="fonts/fonts.css?v=1">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -153,10 +153,7 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
 
 .hidden{display:none!important}
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500;700&family=Jura:wght@300;400&display=swap">
-<link rel="stylesheet" href="ferd.css?v=14">
+<link rel="stylesheet" href="ferd.css?v=15">
 </head>
 <body>
 <div class="app">
@@ -277,6 +274,9 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
         <button class="opt-pill" onclick="setPill(this,'ev-type','hotel')" data-t="hotel"><i class="ti ti-bed" aria-hidden="true"></i> Boende</button>
         <button class="opt-pill" onclick="setPill(this,'ev-type','activity')" data-t="activity"><i class="ti ti-masks-theater" aria-hidden="true"></i> Aktivitet</button>
         <button class="opt-pill" onclick="setPill(this,'ev-type','food')" data-t="food"><i class="ti ti-tools-kitchen-2" aria-hidden="true"></i> Mat</button>
+        <button class="opt-pill" onclick="setPill(this,'ev-type','bar')" data-t="bar"><i class="ti ti-beer" aria-hidden="true"></i> Pub och bar</button>
+        <button class="opt-pill" onclick="setPill(this,'ev-type','cafe')" data-t="cafe"><i class="ti ti-coffee" aria-hidden="true"></i> Café</button>
+        <button class="opt-pill" onclick="setPill(this,'ev-type','culture')" data-t="culture"><i class="ti ti-palette" aria-hidden="true"></i> Kultur</button>
         <button class="opt-pill" onclick="setPill(this,'ev-type','shopping')" data-t="shopping"><i class="ti ti-shopping-bag" aria-hidden="true"></i> Shopping</button>
         <button class="opt-pill" onclick="setPill(this,'ev-type','vibes')" data-t="vibes"><i class="ti ti-hand-two-fingers" aria-hidden="true"></i> Vibes</button>
       </div>
@@ -395,8 +395,8 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
 
 <script>
 const MONTHS=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
-const TYPE_LABEL={train:'Tåg',hotel:'Boende',activity:'Aktivitet',food:'Mat',flight:'Flyg',shopping:'Shopping',vibes:'Vibes'};
-const TYPE_ICON={train:'train',hotel:'bed',activity:'masks-theater',food:'tools-kitchen-2',flight:'plane',shopping:'shopping-bag',vibes:'hand-two-fingers'};
+const TYPE_LABEL={train:'Tåg',hotel:'Boende',activity:'Aktivitet',food:'Mat',bar:'Pub och bar',cafe:'Café',culture:'Kultur',flight:'Flyg',shopping:'Shopping',vibes:'Vibes'};
+const TYPE_ICON={train:'train',hotel:'bed',activity:'masks-theater',food:'tools-kitchen-2',bar:'beer',cafe:'coffee',culture:'palette',flight:'plane',shopping:'shopping-bag',vibes:'hand-two-fingers'};
 const typeIcon=t=>`<span class="ev-ico t-${t}" role="img" aria-label="${TYPE_LABEL[t]||'Händelse'}"><i class="ti ti-${TYPE_ICON[t]||'point'}"></i></span>`;
 
 let S={packMem:{},
@@ -423,48 +423,22 @@ let S={packMem:{},
      },
      packDone:[], todoDone:[], reflection:''},
 
-    // Belfast
-    {id:1, dest:'Belfast, Irland', from:'2027-08-12', to:'2027-08-18',
-     people:['Sara','Jonas'], phase:'plan', progress:60, rating:0,
-     events:[
-       {id:10, type:'flight', name:'Arlanda → Belfast', date:'2027-08-12', time:'06:45', note:'Ryanair FR 4421'},
-       {id:11, type:'hotel', name:'Grand Central Hotel', date:'2027-08-12', time:'15:00', note:'Bekräftelse: GCH-9921'},
-       {id:12, type:'activity', name:'Titanic Museum', date:'2027-08-13', time:'10:00', note:'Boka biljetter online'},
-       {id:13, type:'food', name:'Mourne Seafood Bar', date:'2027-08-13', time:'19:00', note:''},
-     ],
-     checklist:{pack:['Pass','Laddare','Regnkläder'],todo:['Boka hunddagis','Meddela arbetet']},
-     packDone:['Pass'], todoDone:[], reflection:''},
-
     // London – drömresa, gastropubar (odaterat)
     {id:4, dest:'London, Storbritannien', from:'', to:'',
      people:['Linnéa'], phase:'dream', progress:0, rating:0,
      events:[
-       {id:400, type:'food', name:'The Eagle — gastropubens ursprung', date:'', time:'', note:'159 Farringdon Rd, Clerkenwell · Världens första gastropub (1991) · Ingen bordsbokning, menyn på svarta tavlan · Medelhavsinspirerat, byts dagligen'},
-       {id:401, type:'food', name:'The Devonshire — det hetaste just nu', date:'', time:'', note:'17 Denman St, vid Piccadilly Circus · Bokning öppnar torsdagar 10.30, tre veckor framåt · Pub i bottenvåningen, matsal en trappa upp'},
-       {id:402, type:'food', name:'The Shaston Arms — bakom Carnaby', date:'', time:'', note:'4–6 Ganton St · Nyöppnad 2025 av teamet bakom Watermans Arms · Säsongsbetonade smårätter, gå loss på förrätterna · Bokar upp till 6 pers', link:'https://www.theshastonarms.co.uk/'},
-       {id:403, type:'food', name:'Crown & Anchor — Covent Garden', date:'', time:'', note:'Neal St, Seven Dials · Hemlagade pajer, burgare och söndagsstek · Cask ale och London-gin'},
-       {id:404, type:'food', name:'Marquess of Anglesey — klassisk pubmat', date:'', time:'', note:'Covent Garden · Mer traditionell än gastro · Fish and chips i toppklass'},
+       {id:400, type:'bar', name:'The Eagle — gastropubens ursprung', date:'', time:'', note:'159 Farringdon Rd, Clerkenwell · Världens första gastropub (1991) · Ingen bordsbokning, menyn på svarta tavlan · Medelhavsinspirerat, byts dagligen'},
+       {id:401, type:'bar', name:'The Devonshire — det hetaste just nu', date:'', time:'', note:'17 Denman St, vid Piccadilly Circus · Bokning öppnar torsdagar 10.30, tre veckor framåt · Pub i bottenvåningen, matsal en trappa upp'},
+       {id:402, type:'bar', name:'The Shaston Arms — bakom Carnaby', date:'', time:'', note:'4–6 Ganton St · Nyöppnad 2025 av teamet bakom Watermans Arms · Säsongsbetonade smårätter, gå loss på förrätterna · Bokar upp till 6 pers', link:'https://www.theshastonarms.co.uk/'},
+       {id:403, type:'bar', name:'Crown & Anchor — Covent Garden', date:'', time:'', note:'Neal St, Seven Dials · Hemlagade pajer, burgare och söndagsstek · Cask ale och London-gin'},
+       {id:404, type:'bar', name:'Marquess of Anglesey — klassisk pubmat', date:'', time:'', note:'Covent Garden · Mer traditionell än gastro · Fish and chips i toppklass'},
        {id:405, type:'vibes', name:'Pint i Kingly Street', date:'', time:'', note:'Blue Posts eller The Clachan (snidat viktorianskt tak) · Mer för stämningen än maten'},
      ],
      checklist:{pack:[],todo:['Boka The Devonshire tre veckor innan (torsdag 10.30)','Dubbelkolla söndagsöppettider']},
      packDone:[], todoDone:[], reflection:''},
 
-    // Tokyo
-    {id:2, dest:'Tokyo, Japan', from:'2027-03-20', to:'2027-04-02',
-     people:['Emma'], phase:'dream', progress:5, rating:0,
-     events:[], checklist:{pack:[],todo:[]}, packDone:[], todoDone:[], reflection:''},
-
-    // Lissabon
-    {id:3, dest:'Lissabon, Portugal', from:'2025-09-05', to:'2025-09-12',
-     people:['Sara','Marcus','Lena'], phase:'past', progress:100, rating:4,
-     events:[], checklist:{pack:[],todo:[]}, packDone:[], todoDone:[],
-     reflection:'Fantastisk stad. Pastéis de nata, kvällar i Alfama och perfekt väder. Vill absolut tillbaka.'},
   ],
-  wishes:[
-    {id:1, place:'Tbilisi, Georgien', why:'Vin, arkitektur och fantastisk mat', tags:['kultur','mat','vin']},
-    {id:2, place:'Oaxaca, Mexiko', why:'Hantverk, mole och mezcal', tags:['mat','hantverk']},
-    {id:3, place:'Faröarna', why:'Dramatiskt landskap och tystnad', tags:['natur','vandring']},
-  ]
+  wishes:[]
 };
 
 const SEED=JSON.parse(JSON.stringify(S.trips)); // exempelresorna, används av testläget
@@ -869,7 +843,7 @@ function renderPins(){
 }
 
 function openTrip(id){
-  const t=S.currentTrip=S.trips.find(t=>t.id===id);
+  const t=S.currentTrip=S.trips.find(t=>t.id===id);S.ideaCat='';document.getElementById('quick-msg').textContent='';
   renderDetailHead();
   showView('detail');
   showDTab(t.phase==='past'?'reflect':'itinerary',document.querySelectorAll('.dtab')[t.phase==='past'?3:0]);
@@ -940,10 +914,10 @@ function quickAdd(){
   if(m&&name.replace(m[0],'').trim()){tip=m[1].trim();name=name.replace(m[0],'').trim();}
   name=name.replace(/^[\s,:–-]+|[\s,:–-]+$/g,'');
   if(!name)name=linkName(link);
-  const type=guessType(name+' '+link);
+  const type=S.ideaCat||guessType(name+' '+link);
   t.events.push({id:nid(),type,name,date:'',time:'',link,note:'',fixed:false,days,tip});
   save();inp.value='';renderItinerary();inp.focus();
-  document.getElementById('quick-msg').textContent=`${name} är sparad som idé.`;
+  document.getElementById('quick-msg').textContent=`${name} är sparad under ${TYPE_LABEL[type]}.`;
 }
 function linkName(link){
   try{
@@ -953,7 +927,7 @@ function linkName(link){
   }catch(e){return link;}
 }
 function guessType(x){
-  return/restaurang|restaurant|krog|pub\b|\bbar\b|café|\bcafe|bageri|bistro|thefork|opentable/i.test(x)?'food':/hotell?\b|hostel|vandrarhem|airbnb|booking\.com/i.test(x)?'hotel':/marknad|market|butik|loppis|\bshop/i.test(x)?'shopping':'activity';
+  return/\bpub\b|gastropub|\bbar\b|vinbar|bryggeri|brewery|cocktail/i.test(x)?'bar':/café|\bcafe|kaffe|coffee|bageri|bakery|konditori/i.test(x)?'cafe':/restaurang|restaurant|krog|bistro|thefork|opentable/i.test(x)?'food':/hotell?\b|hostel|vandrarhem|airbnb|booking\.com/i.test(x)?'hotel':/marknad|market|butik|loppis|\bshop/i.test(x)?'shopping':/muse(um|et)|\bmuseum|galleri|gallery|konsthall|utställning|teater|theatre|musikal|musical|konsert|opera/i.test(x)?'culture':'activity';
 }
 
 function dayPicker(t,e){
@@ -1047,13 +1021,27 @@ function getEventStatus(ev, simNow){
 }
 
 function fitChip(t,e){const f=dayFit(t,e);return f?`<div class="ev-warn ${f.ok?'fits':''}"><i class="ti ti-${f.ok?'calendar-check':'calendar-x'}"></i> ${f.text}</div>`:'';}
+// Kategorier på idéerna. Raden visas när det finns något att sortera.
+function ideaCats(t){
+  const n={};t.events.filter(e=>!e.date).forEach(e=>n[e.type]=(n[e.type]||0)+1);
+  const keys=Object.keys(n).sort((a,b)=>n[b]-n[a]),all=keys.reduce((s,k)=>s+n[k],0);
+  if(S.ideaCat&&!n[S.ideaCat])S.ideaCat='';
+  if(keys.length<2||all<4){S.ideaCat='';return'';}
+  const b=(k,l,c)=>`<button class="opt-pill ${S.ideaCat===k?'sel':''}" data-cat="${k}" aria-pressed="${S.ideaCat===k}" onclick="pickCat('${k}')">${k?`<i class="ti ti-${TYPE_ICON[k]||'point'}" aria-hidden="true"></i> `:''}${l} ${c}</button>`;
+  return`<div class="idea-cats" role="group" aria-label="Visa en kategori">${b('','Alla',all)}${keys.map(k=>b(k,TYPE_LABEL[k]||'Annat',n[k])).join('')}</div>`;
+}
+function pickCat(k){
+  const x=document.querySelector('.idea-cats')?.scrollLeft||0;
+  S.ideaCat=S.ideaCat===k?'':k;renderItinerary();
+  const el=document.querySelector('.idea-cats');if(el){el.scrollLeft=x;el.querySelector('.sel')?.focus({preventScroll:true});}
+}
 function renderItinerary(){
   const t=S.currentTrip;
   document.getElementById('quick').classList.toggle('hidden',t.phase==='past');
   document.getElementById('itin-label').textContent=t.phase==='dream'?'Idéer':'Händelser';
   const el=document.getElementById('itin-days');
   if(!t.events.length){el.innerHTML=`<div class="empty"><i class="ti ti-calendar-off"></i><h3>Tomt än så länge</h3><p>Lägg till det du hittar. Bara namnet behövs.</p></div>`;return;}
-  const simNow=getLocalNow();
+  const simNow=getLocalNow(),cats=ideaCats(t);
   const byDate={};
   t.events.forEach(e=>{const k=e.date||'';if(!byDate[k])byDate[k]=[];byDate[k].push(e)});
   // find index of next event
@@ -1063,7 +1051,7 @@ function renderItinerary(){
   el.innerHTML=Object.keys(byDate).sort((a,b)=>!a?1:!b?-1:a.localeCompare(b)).map(date=>{
     // Idéer: det som bara går vissa dagar först, sedan det nyaste
     const pri=e=>{const f=dayFit(t,e);return f?f.ok?f.n:90:80;};
-    const evs=date?byDate[date].sort((a,b)=>(a.time||'99').localeCompare(b.time||'99')):byDate[date].sort((a,b)=>heartsOf(t,b.id)-heartsOf(t,a.id)||pri(a)-pri(b)||b.id-a.id);
+    const evs=date?byDate[date].sort((a,b)=>(a.time||'99').localeCompare(b.time||'99')):byDate[date].filter(e=>!S.ideaCat||e.type===S.ideaCat).sort((a,b)=>heartsOf(t,b.id)-heartsOf(t,a.id)||pri(a)-pri(b)||b.id-a.id);
     const dayRows=evs.map((e,i)=>{
       const status=t.phase==='now'&&e.date?getEventStatus(e,simNow):'future';
       const isNext=nextEv&&e.id===nextEv.id;
@@ -1090,7 +1078,7 @@ function renderItinerary(){
         </div>
       </div>`;
     }).join('');
-    return`<div class="day-label">${date?`${WD[new Date(date+'T12:00').getDay()]} ${fmt(date)}`:t.phase==='dream'?'Utan dag':'Idéer, utan dag'}</div>${dayRows}`;
+    return`<div class="day-label">${date?`${WD[new Date(date+'T12:00').getDay()]} ${fmt(date)}`:t.phase==='dream'?'Utan dag':'Idéer, utan dag'}</div>${date?'':cats}${dayRows}`;
   }).join('');
 }
 
@@ -1377,7 +1365,7 @@ const evEl=k=>document.getElementById('ev-'+k);
 function evKind(){document.getElementById('modal-event').dataset.kind=TRAVEL.includes(S.evType)?'travel':S.evType==='hotel'?'hotel':'place';}
 function openEvent(id){
   const e=S.editEvent=id?S.currentTrip.events.find(x=>x.id===id):null;
-  S.evType=e?.type||(S.currentTrip.phase==='dream'?'activity':'train');evKind();
+  S.evType=e?.type||S.ideaCat||(S.currentTrip.phase==='dream'?'activity':'train');evKind();
   document.querySelectorAll('#ev-types .opt-pill').forEach(b=>b.classList.toggle('sel',b.dataset.t===S.evType));
   EV_FIELDS.forEach(k=>evEl(k).value=e?.[k]||'');
   evEl('fixed').checked=!!e?.fixed;evEl('tobook').checked=e?.book==='todo';
@@ -1406,6 +1394,7 @@ function saveEvent(){
   if(!v.open||!v.close)v.checked='';
   else if(!e||e.open!==v.open||e.close!==v.close)v.checked=realToday();
   if(e)Object.assign(e,v);else S.currentTrip.events.push({id:Date.now(),...v});
+  if(S.ideaCat&&v.type!==S.ideaCat)S.ideaCat=''; // annars syns inte det man just sparade
   save();closeModal('event');renderItinerary();renderChecklist();
 }
 function renderEvDays(){document.getElementById('ev-days').innerHTML=WEEK.map(d=>`<button type="button" class="opt-pill" aria-pressed="${S.evDays.includes(d)}" onclick="toggleEvDay(${d})">${WD[d]}</button>`).join('');document.querySelectorAll('#ev-days [aria-pressed=true]').forEach(b=>b.classList.add('sel'));}
@@ -1454,7 +1443,7 @@ function renderTestbar(){
 }
 
 // ── Lagring: allt sparas lokalt i IndexedDB ──────────────────────────
-const DB_NAME='ferd', DB_STORE='data', DATA_KEY='state', DATA_VERSION=6;
+const DB_NAME='ferd', DB_STORE='data', DATA_KEY='state', DATA_VERSION=7;
 let _db=null, lastSaved=null, persistState='unknown';
 function idb(){
   if(!_db)_db=new Promise((res,rej)=>{
@@ -1516,8 +1505,22 @@ function migrate(d){
     d.trips.forEach(t=>t.list?.forEach(x=>{if(x.grp==='Skidor')x.grp='Utförsskidor';}));
     d.packMem??={};d.version=6;
   }
+  if(d.version<7){ // v7: orörda exempel tas bort (inte Umeå och London), och gastropubarna får egen kategori
+    d.trips=d.trips.filter(t=>!OLD_SAMPLES.includes(sampleSig(t)));
+    d.trips.filter(t=>t.id===4&&/^London/.test(t.dest)).forEach(t=>t.events.forEach(e=>{if(e.id>=400&&e.id<=404&&e.type==='food')e.type='bar';}));
+    d.version=7;
+  }
   return d;
 }
+// Allt man kan ha ändrat i ett exempel. Skiljer sig något räknas resan som din egen och ligger kvar.
+const sampleSig=t=>t.shared||t.test||t.pins?.length?'':[t.dest,t.phase,t.from,t.to,t.why,t.note,t.reflection,t.rating,t.people.join(),t.events.map(e=>[e.name,e.date,e.time,e.note].join('/')).join(),(t.list||[]).map(x=>x.text+(x.done?'+':'')).join()].map(x=>x||'').join('|');
+const OLD_SAMPLES=[
+  'Belfast, Irland|plan|2027-08-12|2027-08-18|||||Sara,Jonas|Arlanda → Belfast/2027-08-12/06:45/Ryanair FR 4421,Grand Central Hotel/2027-08-12/15:00/Bekräftelse: GCH-9921,Titanic Museum/2027-08-13/10:00/Boka biljetter online,Mourne Seafood Bar/2027-08-13/19:00/|Pass+,Laddare,Regnkläder,Boka hunddagis,Meddela arbetet',
+  'Tokyo, Japan|dream|2027-03-20|2027-04-02|||||Emma||',
+  'Lissabon, Portugal|past|2025-09-05|2025-09-12|||Fantastisk stad. Pastéis de nata, kvällar i Alfama och perfekt väder. Vill absolut tillbaka.|4|Sara,Marcus,Lena||',
+  'Tbilisi, Georgien|dream|||Vin, arkitektur och fantastisk mat||||Jag||',
+  'Oaxaca, Mexiko|dream|||Hantverk, mole och mezcal||||Jag||',
+  'Faröarna|dream|||Dramatiskt landskap och tystnad||||Jag||'];
 function save(quiet){
   if(!quiet&&session()&&anyShared())queueSync();
   const snap=JSON.parse(JSON.stringify(snapshot()));
@@ -1528,7 +1531,8 @@ async function load(){
     const raw=await idbGet(DATA_KEY);
     const old=raw&&(raw.version||1)<DATA_VERSION;
     if(old)await idbSet('state-v'+(raw.version||1),JSON.parse(JSON.stringify(raw))); // orörd kopia före uppgradering
-    const d=migrate(raw)||migrate({version:1,trips:S.trips,wishes:S.wishes}); // första starten: exempeldatan
+    // Första starten: exempelresorna. Den som kommer via en inbjudan börjar tomt.
+    const d=migrate(raw)||migrate({version:1,trips:/^#bjud=/.test(location.hash)?[]:S.trips,wishes:S.wishes});
     S.trips=d.trips;S.wishes=d.wishes;S.packBase=d.packBase||null;S.packMem=d.packMem||{};S.gone=d.gone||[];lastSaved=d.savedAt||null;
     if(old||!raw)save();
   }catch(e){console.error('Kunde inte läsa sparad data',e);}
@@ -1718,6 +1722,8 @@ async function syncRun(uid){
   for(const r of trips){
     if(gone.has(r.id)||!isUid(r.id))continue;
     let t=S.trips.find(t=>t.shared?.sid===r.id)||S.trips.find(t=>t.shareId===r.id&&!t.shared);
+    // Ny telefon där bara orörda exempel ligger: de viker för den riktiga resan
+    if(!t&&!S.currentTrip){const ex=SEED.map(sampleSig);if(S.trips.every(x=>ex.includes(sampleSig(x))))S.trips=[];}
     if(!t){t={id:nid(),dest:'',from:'',to:'',people:['Jag'],phase:'dream',why:'',note:'',mood:'',tags:[],progress:0,rating:0,events:[],list:[],reflection:''};S.trips.unshift(t);setFields(t,SHARE.trip(r.data),'trip');changed=true;}
     const s=t.shared??={sid:r.id,uid,cursor:'',base:{trip:SHARE.trip(r.data),rows:{},hearts:[]},members:[],hearts:{}};
     s.owner=r.owner_id===uid;
@@ -2050,7 +2056,7 @@ async function importData(input){
 }
 
 (async()=>{
-  migrate({version:3,trips:SEED,wishes:[]});
+  migrate({version:1,trips:SEED,wishes:[]});
   await load();
   startTrips();
   showView('home');
