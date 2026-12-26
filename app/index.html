@@ -153,7 +153,7 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
 
 .hidden{display:none!important}
 </style>
-<link rel="stylesheet" href="ferd.css?v=16">
+<link rel="stylesheet" href="ferd.css?v=17">
 </head>
 <body>
 <div class="app">
@@ -338,7 +338,7 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
     <div class="modal-title">Konto och data</div>
     <section id="account" class="account" aria-label="Konto"></section>
     <h3 class="data-h">Din data</h3>
-    <p class="data-text">Dina resor, bilder och ljud sparas på den här enheten. Resor du delar sparas också i en databas i Stockholm, så att sällskapet ser dem, men inte packlistan, Fäst eller Reflektera. Exportera en backup då och då, och när du vill flytta till en annan enhet. Vädret hämtas från Open-Meteo, som får veta ortens namn och koordinater, och din ungefärliga plats om du har slagit på den.</p>
+    <p class="data-text">Dina resor, bilder och ljud sparas på den här enheten. Resor du delar sparas också i en databas i Stockholm, så att sällskapet ser dem, men inte packlistan, Fäst eller Reflektera. Exportera en backup då och då, och när du vill flytta till en annan enhet. Vädret hämtas från Open-Meteo, som får veta ortens namn och koordinater, och din ungefärliga plats om du har slagit på den. <a href="../integritet/" target="_blank" rel="noopener">Läs mer om dina uppgifter</a></p>
     <div class="data-status" id="data-status"></div>
     <div class="data-actions">
       <button class="btn btn-acid" onclick="exportData()"><i class="ti ti-download"></i> Exportera backup</button>
@@ -1615,11 +1615,38 @@ function loginForm(){
     <form onsubmit="verifyCode();return false"><label class="form-label" for="login-code">Kod</label><input class="form-input acc-code" id="login-code" name="one-time-code" inputmode="numeric" autocomplete="one-time-code" maxlength="12"><button class="btn btn-acid" ${dis}>Logga in</button></form>${msg}
     <div class="cl-more"><button class="f-more" onclick="sendCode(true)" ${dis}>Skicka en ny kod</button><button class="f-more" onclick="ls.del('ferd-login');accMsg='';renderAuth()">Byt mejladress</button></div>`;
   return`<h3 class="data-h">Logga in</h3><p class="data-text">Behövs bara för att resa ihop med andra. Du får en kod på mejlen, inget lösenord.</p>
-    <form onsubmit="sendCode();return false"><label class="form-label" for="firstname">Ditt förnamn</label><input class="form-input" id="firstname" name="firstname" autocomplete="given-name" autocapitalize="words" maxlength="80" required><label class="form-label" for="email">Din mejl</label><input class="form-input" id="email" name="email" type="email" autocomplete="email" required><button class="btn btn-acid" ${dis}>Skicka en kod</button></form>${msg}`;
+    <form onsubmit="sendCode();return false"><label class="form-label" for="firstname">Ditt förnamn</label><input class="form-input" id="firstname" name="firstname" autocomplete="given-name" autocapitalize="words" maxlength="80" required><label class="form-label" for="email">Din mejl</label><input class="form-input" id="email" name="email" type="email" autocomplete="email" required><button class="btn btn-acid" ${dis}>Skicka en kod</button></form>${msg}<p class="data-text p-note">${PRIV}</p>`;
 }
 function renderAccount(){
   const a=session();
-  document.getElementById('account').innerHTML=a?`<h3 class="data-h">Inloggad som ${esc(a.name||a.email)}</h3><p class="data-text">${esc(a.email)}<br>Öppna en resa och tryck på Bjud in för att dela den.</p><button class="btn btn-sm" onclick="logout()" ${accBusy?'disabled':''}>Logga ut</button><p class="acc-msg" role="status">${esc(accMsg)}</p>`:loginForm();
+  document.getElementById('account').innerHTML=a?`<h3 class="data-h">Inloggad som ${esc(a.name||a.email)}</h3><p class="data-text">${esc(a.email)}<br>Öppna en resa och tryck på Bjud in för att dela den.</p><button class="btn btn-sm" onclick="logout()" ${accBusy?'disabled':''}>Logga ut</button>${accDel?delBox():`<div class="cl-more"><button class="f-more" onclick="accDel=true;accMsg='';renderAccount()">Ta bort mitt konto</button></div>`}<p class="acc-msg" role="status">${esc(accMsg)}</p>`:loginForm();
+}
+// Ta bort kontot: allt på servern försvinner, resorna på telefonen blir kvar
+let accDel=false;
+const PRIV='<a href="../integritet/" target="_blank" rel="noopener">Så hanteras dina uppgifter</a>';
+function delBox(){
+  const mine=S.trips.filter(t=>t.shared?.owner&&t.shared.uid===session()?.id),dis=accBusy?'disabled':'';
+  return`<section class="p-wait"><b>Ta bort ditt konto?</b><p class="data-text">Ditt namn, din mejl, dina hjärtan och det du skrivit i Tyck till tas bort ur databasen. Det går inte att ångra.</p>
+    <p class="data-text">${mine.length?`${esc(andList(mine.map(place)))} slutar delas, men alla i sällskapet får behålla sin egen kopia. `:''}Det du lagt till i andras resor finns kvar där. Dina resor finns kvar på den här telefonen.</p>
+    <div><button class="btn btn-sm" onclick="deleteAccount()" ${dis}>Ta bort kontot</button><button class="btn btn-sm" onclick="accDel=false;renderAccount()" ${dis}>Avbryt</button></div></section>`;
+}
+async function deleteAccount(){
+  await accRun(async()=>{
+    const token=await accessToken(),id=session()?.id;
+    if(!token||!id){accMsg='Du har blivit utloggad. Logga in igen och försök på nytt.';return;}
+    for(let i=0;i<50;i++){ // skärmbilderna ligger som filer och tas bort för sig
+      const l=await sb('/storage/v1/object/list/feedback',{token,body:{prefix:id,limit:100}});
+      if(!l?.length)break;
+      await sb('/storage/v1/object/feedback',{method:'DELETE',token,body:{prefixes:l.map(f=>`${id}/${f.name}`)}});
+    }
+    await sb('/rest/v1/rpc/delete_account',{token,body:{}});
+    ['ferd-auth','ferd-login','ferd-invite'].forEach(k=>ls.del(k));
+    ls.set('ferd-fb',fbQueue().filter(x=>x.uid!==id));
+    S.trips.forEach(t=>{if(t.shared?.uid===id){delete t.shared;delete t.shareId;}});
+    S.gone=(S.gone||[]).filter(g=>g.uid!==id);
+    save(true);accDel=false;accMsg='Kontot är borttaget. Dina resor finns kvar på den här telefonen.';
+  });
+  renderAccount();renderDataStatus();refreshView();
 }
 async function accRun(fn){
   if(accBusy)return;
@@ -1833,7 +1860,7 @@ function showSyncState(){
 // ── Bjud in ──────────────────────────────────────────────────────────
 let partyLink='',partyMsg='',partyBusy=false;
 const errText=e=>e.offline?'Det finns inget nät just nu. Försök igen när du är uppkopplad.':'Det gick inte just nu. Försök igen om en stund.';
-function setAuth(at){authAt=at;['account','join-box','party-box'].forEach(id=>document.getElementById(id).innerHTML='');accMsg='';}
+function setAuth(at){authAt=at;accDel=false;['account','join-box','party-box'].forEach(id=>document.getElementById(id).innerHTML='');accMsg='';}
 function openParty(){
   if(S.currentTrip.test||S.currentTrip.example)return;
   setAuth('party');partyLink='';partyMsg='';openModal('party');renderParty();
@@ -1962,7 +1989,7 @@ function whoPicker(t,x){
 function setWho(id,ev,uid){const t=S.currentTrip,x=(ev?t.events:t.list).find(x=>x.id===id);if(!x)return;x.who=uid;save();renderChecklist();}
 
 // ── Tyck till: på så länge Ferð testas. Sätt TESTSITE till false när testet är slut. ──
-const TESTSITE=true,APP_V='ferd-v20'; // samma nummer som CACHE i sw.js
+const TESTSITE=true,APP_V='ferd-v21'; // samma nummer som CACHE i sw.js
 const FB_KINDS=[['fel','Något gick fel'],['krangligt','Det var krångligt'],['ide','En idé'],['gillar','Det här gillar jag']];
 let fb={kind:'',text:'',ctx:true,img:null,where:null,msg:'',busy:false};
 const fbQueue=()=>ls.get('ferd-fb')||[];
@@ -1978,7 +2005,7 @@ function openFeedback(){
 }
 function renderFeedback(){
   const el=document.getElementById('fb-box'),dis=fb.busy?'disabled':'';
-  el.innerHTML=`<p class="data-text">Allt hjälper, även det lilla. Bara Linnéa läser det.</p>
+  el.innerHTML=`<p class="data-text">Allt hjälper, även det lilla. Bara Linnéa läser det. ${PRIV}.</p>
     <div class="form-label" id="fb-kind-l">Vad gäller det?</div>
     <div class="opt-pills" role="group" aria-labelledby="fb-kind-l">${FB_KINDS.map(([k,l])=>`<button type="button" class="opt-pill ${fb.kind===k?'sel':''}" aria-pressed="${fb.kind===k}" onclick="fb.kind=fb.kind==='${k}'?'':'${k}';renderFeedback()">${l}</button>`).join('')}</div>
     <label class="form-label" for="fb-text">Berätta</label>

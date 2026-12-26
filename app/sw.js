@@ -1,8 +1,8 @@
-const CACHE = 'ferd-v20';
+const CACHE = 'ferd-v21';
 const ASSETS = [
   './',
   'index.html',
-  'ferd.css?v=16',
+  'ferd.css?v=17',
   'manifest.json',
   '../icons/apple-touch-icon.png',
   '../icons/icon-192.png',

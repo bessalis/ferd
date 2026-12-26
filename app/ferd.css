@@ -410,3 +410,5 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--purple);outline-off
 .w-inv{margin:10px 0 22px;font-size:15px}
 #d-party{align-items:center}
 #d-party .ev-fast{margin:0 10px 0 0}
+
+.data-text a{color:inherit;text-underline-offset:3px}

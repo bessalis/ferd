@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Integritet – Ferð</title>
+<meta name="description" content="Vilka uppgifter Ferð sparar, varför, vem som ser dem och hur du tar bort dem.">
+<meta name="theme-color" content="#F3EFE4">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="stylesheet" href="../fonts/fonts.css?v=1">
+<style>
+:root{--accent:#CBF743;--ink:#141414;--paper:#F3EFE4;--ui:'Space Grotesk','Inter',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font:400 18px/1.55 'Inter',system-ui,sans-serif;overflow-wrap:break-word}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+header{border-bottom:3px solid var(--ink)}
+header div{max-width:1120px;margin:0 auto;padding:0 20px;min-height:68px;display:flex;justify-content:space-between;align-items:center}
+.mark{background:var(--ink);color:var(--accent);font:700 18px/1 var(--ui);letter-spacing:.05em;padding:9px 12px;text-decoration:none}
+.link{display:inline-flex;align-items:center;min-height:44px;font:700 15px/1 var(--ui)}
+main{max-width:760px;margin:0 auto;padding:48px 20px 80px}
+h1{font:900 clamp(40px,8vw,64px)/1 'Inter',system-ui,sans-serif;letter-spacing:-.03em;margin-bottom:20px}
+h2{font:700 27px/1.15 var(--ui);letter-spacing:-.02em;margin:44px 0 12px}
+p+p,p+ul,ul+p{margin-top:12px}
+ul{padding-left:22px}li+li{margin-top:8px}
+.kort{border:3px solid var(--ink);background:#FFF4B8;padding:20px 22px;margin-top:28px}
+.small{font-size:16px;margin-top:40px}
+#mejl{border:0;background:none;padding:0;min-height:44px;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+</style>
+</head>
+<body>
+<header><div><a class="mark" href="../" aria-label="Ferð, startsidan">FERÐ</a><a class="link" href="../app/">Öppna appen</a></div></header>
+<main>
+<h1>Dina uppgifter</h1>
+<p>Här står vad Ferð sparar, varför och hur du tar bort det. Ferð testas just nu i en liten krets, och sidan uppdateras om något ändras.</p>
+<ul class="kort" style="list-style:none">
+  <li>Utan konto stannar dina resor på din telefon.</li>
+  <li>Med konto sparas ditt namn, din mejl och de resor du delar.</li>
+  <li>Inga kakor, ingen reklam och ingen besöksstatistik.</li>
+  <li>Du kan ta bort ditt konto själv i appen.</li>
+</ul>
+
+<h2>Det som bara finns på din telefon</h2>
+<p>Resor du inte delar, packlistor, foton, kvitton, ljud och reflektioner sparas i telefonens webbläsare. De skickas inte till Ferð, inte ens när du har ett konto. Rensar du webbläsaren eller tar bort appen kan de försvinna, så exportera en backup då och då.</p>
+
+<h2>När du har ett konto</h2>
+<p>Det här sparas i en databas i Stockholm:</p>
+<ul>
+  <li><b>Ditt namn och din mejladress,</b> för att du ska kunna logga in och för att sällskapet ska se vem du är.</li>
+  <li><b>Resor du delar,</b> med idéer, tidslinje, bokningsnummer, anteckningar och de gemensamma checklistorna.</li>
+  <li><b>Vem som är med,</b> dina hjärtan och vem som ansvarar för vad.</li>
+</ul>
+<p>Alla som är insläppta i en resa ser allt i den, och varandras namn och mejladresser. Vill du gå med i en resa ser den som skapade den ditt namn och din mejl innan du är insläppt.</p>
+<p>Uppgifterna behövs för att vi ska kunna ge dig den tjänst du har bett om. Den rättsliga grunden är avtal.</p>
+
+<h2>När du tycker till</h2>
+<p>Det du skriver i Tyck till sparas i samma databas, tillsammans med tidpunkten. Om du låter rutan vara ikryssad sparas också var i appen du var, resmålet om du hade en resa öppen, och vilken sorts telefon du har. Är du inloggad kopplas det till ditt konto, och du kan bifoga en skärmbild. Bara Linnéa läser svaren, för att göra appen bättre. Den rättsliga grunden är berättigat intresse.</p>
+
+<h2>Väder och plats</h2>
+<p>Resmålets namn och koordinater skickas till vädertjänsten Open-Meteo. Din egen plats används bara om du slår på den. Då skickas en ungefärlig position för att hämta vädret där du är. Ferð sparar den inte i databasen.</p>
+
+<h2>Vilka som hjälper till</h2>
+<ul>
+  <li><b>Supabase</b> driver databasen och inloggningen. Databasen ligger i Stockholm, men företaget är amerikanskt.</li>
+  <li><b>Lettermint</b> skickar inloggningskoderna. De lagrar mejlen inom EU och tar normalt bort dem efter 28 dagar.</li>
+  <li><b>GitHub</b> visar webbsidan och appen. De loggar besökarens IP-adress av säkerhetsskäl. Företaget är amerikanskt.</li>
+  <li><b>Open-Meteo</b> levererar vädret. De tar bort sina loggar efter 90 dagar.</li>
+</ul>
+<p>Uppgifter kan alltså i vissa fall hanteras utanför EU, till exempel i leverantörernas loggar och support. Ferð säljer aldrig dina uppgifter.</p>
+
+<h2>Hur länge det sparas</h2>
+<ul>
+  <li><b>Kontot</b> finns kvar tills du tar bort det.</li>
+  <li><b>En delad resa</b> finns i databasen tills den som skapade den tar bort resan eller sitt konto. Saker ni tar bort ur resan döljs direkt, men kan ligga kvar i databasen lika länge som resan.</li>
+  <li><b>Tyck till</b> sparas i högst 12 månader. Är du inloggad försvinner dina svar tidigare om du tar bort kontot.</li>
+</ul>
+
+<h2>Ta bort ditt konto</h2>
+<p>Öppna <b>Konto, data och backup</b> längst ner på Hem i appen och tryck på <b>Ta bort mitt konto</b>. Då försvinner ditt namn, din mejl, dina hjärtan, det du skrivit i Tyck till medan du var inloggad och de resor du har skapat ur databasen.</p>
+<ul>
+  <li>De du har rest ihop med får behålla sin egen kopia av resan.</li>
+  <li>Idéer du har lagt till i andras resor finns kvar där, men utan koppling till dig.</li>
+  <li>Resorna på din telefon finns kvar tills du tar bort dem där.</li>
+</ul>
+
+<h2>Dina rättigheter</h2>
+<p>Du kan be att få veta vad som finns sparat om dig, få det rättat, borttaget eller utlämnat, och invända mot hur det används. Skriv till oss, så får du svar inom en månad. Är du inte nöjd kan du klaga hos <a href="https://www.imy.se/">Integritetsskyddsmyndigheten</a>.</p>
+
+<h2>Kontakt</h2>
+<p>Linnéa Källgård är ansvarig för personuppgifterna i Ferð.</p>
+<p><button type="button" id="mejl">Visa mejladressen</button><noscript>ferd (snabel-a) bessalis.net</noscript></p>
+<p class="small">Senast ändrad 26 december 2026.</p>
+</main>
+<script>
+// Adressen sätts ihop först när någon trycker, så att robotar som läser koden inte hittar den
+document.getElementById('mejl').addEventListener('click',function(){
+  var m=['ferd','bessalis.net'].join('@'),a=document.createElement('a');
+  a.href='mail'+'to:'+m;a.textContent=m;this.replaceWith(a);a.focus();
+});
+</script>
+</body>
+</html>
